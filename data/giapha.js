@@ -14,8 +14,8 @@ window.GIA_PHA = {
   // ----- THÔNG TIN CHUNG -----
   thongTin: {
     tenHo: "Họ Nguyễn",
-    tieuDe: "Gia phả Họ Nguyễn",
-    queQuan: "Làng Phúc Lộc, xã An Hòa, tỉnh Mẫu (dữ liệu mẫu)",
+    tieuDe: "Gia phả Họ Thái Doãn",
+    queQuan: "Xóm Mới, Xuân Lộc, Hà Tĩnh",
     hoanhPhi: "Uống nước nhớ nguồn",   // dòng chữ trên cùng trang chủ (có thể bỏ)
     cauDoi: [                          // câu đối ở trang chủ: [vế trên, vế dưới] (có thể bỏ)
       "Cây có cội mới nở cành xanh ngọn",
