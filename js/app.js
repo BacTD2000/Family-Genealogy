@@ -21,6 +21,13 @@
 
   var G = window.GP, UI = window.UI;
   var D = G.D, TT = G.TT, NGUOI = G.NGUOI, byId = G.byId, esc = G.esc;
+  // Công tắc trong thongTin (data/giapha.js). Không ghi gì = hiện.
+  var HIEN_CHI = TT.hienChi !== false, HIEN_QUY = TT.hienQuyHo !== false;
+  if (!HIEN_CHI) {
+    NGUOI.forEach(function (p) { delete p.chi; });
+    ((D.quyHo && D.quyHo.dongGop) || []).forEach(function (x) { delete x.chi; });
+    window.CayGiaPha.trangThai.chi = "";
+  }
   var HOANH_PHI = TT.hoanhPhi || "Uống nước nhớ nguồn";
   var CAU_DOI = TT.cauDoi && TT.cauDoi.length === 2 ? TT.cauDoi
     : ["Cây có cội mới nở cành xanh ngọn", "Nước có nguồn mới bể rộng sông sâu"];
@@ -44,6 +51,7 @@
       UI.demNguoc(g.con) + "</li>";
   }
   function selectHtml(id, nhan, opts, chon) {
+    if (/-chi$/.test(id) && !dsChi().length) return "";
     return '<div class="field"><label class="field-label" for="' + id + '">' + nhan + '</label><select class="select" id="' + id + '">' +
       opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(chon || "") === String(o[0]) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") +
       "</select></div>";
@@ -68,7 +76,7 @@
     ["xungho", "Cách xưng hô", "xungho", "Người này là gì của mình?"],
     ["tulieu", "Lịch sử họ", "sach", "Nguồn gốc, nhà thờ họ, tộc ước"]
   ];
-  var coQuy = D.quyHo && ((D.quyHo.dongGop || []).length || (D.quyHo.khuyenHoc || []).length);
+  var coQuy = HIEN_QUY && D.quyHo && ((D.quyHo.dongGop || []).length || (D.quyHo.khuyenHoc || []).length);
   if (coQuy) MENU.push(["quyho", "Quỹ họ", "quy", "Đóng góp và khuyến học"]);
 
   document.getElementById("brand").innerHTML = matTrongDong(1) + '<span class="brand-ten">' + esc(TT.tieuDe || "Gia phả") + "</span>";
@@ -171,7 +179,8 @@
       '<p class="result-count" id="count" aria-live="polite"></p><div id="kq"></div>';
     var trang = Math.max(1, +query.trang || 1);
     ["q", "f-doi", "f-chi", "f-gt", "f-tt"].forEach(function (id) {
-      document.getElementById(id).addEventListener(id === "q" ? "input" : "change", function () { trang = 1; chay(); });
+      var el = document.getElementById(id);
+      if (el) el.addEventListener(id === "q" ? "input" : "change", function () { trang = 1; chay(); });
     });
     if (!query.q) document.getElementById("q").focus({ preventScroll: true });
     chay();
@@ -208,7 +217,7 @@
       if (xoa) xoa.addEventListener("click", function () { location.hash = "#/tim"; });
       history.replaceState(null, "", taoLink(trang).replace(/\?$/, ""));
     }
-    function val(id) { return document.getElementById(id).value; }
+    function val(id) { var el = document.getElementById(id); return el ? el.value : ""; }
   }
 
   // ================= CÂY GIA PHẢ =================
@@ -216,7 +225,7 @@
   function cayGiaPha(param, query) {
     var S = window.CayGiaPha.trangThai;
     var dsDs = query.xem === "ds";
-    var chiChon = query.chi !== undefined ? query.chi : (S.chi || "");
+    var chiChon = !HIEN_CHI ? "" : query.chi !== undefined ? query.chi : (S.chi || "");
     var maxDoi = Math.max.apply(null, dsDoi().concat([1]));
     var chiOpts = [["", "Tất cả"]].concat(dsChi().map(function (c) { return [c, "Chi " + c]; }));
     var doiOpts = [["", "Chọn…"]].concat(G.range(1, maxDoi).map(function (d) { return [d, "Đời " + d]; }));
@@ -233,7 +242,7 @@
     var area = document.getElementById("tree-area");
     var tuyChon = {
       chi: chiChon, focusId: param && byId[param] ? param : null, giuKhung: !!S.view,
-      onChi: function (c) { document.getElementById("t-chi").value = c; }
+      onChi: function (c) { var el = document.getElementById("t-chi"); if (el) el.value = c; }
     };
     if (cayHienTai && cayHienTai.huy) cayHienTai.huy();
     cayHienTai = dsDs ? window.CayGiaPha.veDanhSach(area, tuyChon) : window.CayGiaPha.ve(area, tuyChon);
@@ -243,7 +252,8 @@
       if (dsDs) location.hash = "#/cay/" + p.id + "?xem=ds";
       else cayHienTai.timVaDen(p.id);
     });
-    document.getElementById("t-chi").addEventListener("change", function () {
+    var tChi = document.getElementById("t-chi");
+    if (tChi) tChi.addEventListener("change", function () {
       var c = this.value;
       var q = [];
       if (dsDs) q.push("xem=ds");
@@ -318,7 +328,7 @@
   // ================= NGÀY GIỖ =================
   function trangGio(query) {
     var chiOpts = [["", "Tất cả"]].concat(dsChi().map(function (c) { return [c, "Chi " + c]; }));
-    var chi = query.chi || "";
+    var chi = HIEN_CHI ? query.chi || "" : "";
     var ds = G.dsGio.filter(function (g) { return !chi || g.loai === "sukien" || g.p.chi === chi || (G.voChong(g.p)[0] && G.voChong(g.p)[0].chi === chi); });
     var h = '<div class="page-head"><h1>Ngày giỗ trong năm</h1><p>Sắp xếp theo ngày gần nhất. Ngày âm lịch được đổi sang dương lịch của năm nay.</p></div>' +
       '<div class="filters">' + selectHtml("g-chi", "Chi", chiOpts, chi) + "</div>";
@@ -338,7 +348,8 @@
         }).join("") + "</section>";
     });
     app.innerHTML = h;
-    document.getElementById("g-chi").addEventListener("change", function () {
+    var gChi = document.getElementById("g-chi");
+    if (gChi) gChi.addEventListener("change", function () {
       location.hash = "#/gio" + (this.value ? "?chi=" + encodeURIComponent(this.value) : "");
     });
   }
@@ -416,9 +427,9 @@
     var dg = q.dongGop || [];
     if (dg.length) {
       var tong = dg.reduce(function (s, x) { return s + (+x.soTien || 0); }, 0);
-      h += '<section><h2 style="margin-bottom:var(--sp-3)">Danh sách đóng góp</h2><div class="table-wrap"><table class="bang"><thead><tr><th scope="col">Họ tên</th><th scope="col">Chi</th><th scope="col">Năm</th><th scope="col" class="so">Số tiền</th><th scope="col">Ghi chú</th></tr></thead><tbody>' +
-        dg.map(function (x) { return "<tr><td>" + esc(x.ten) + "</td><td>" + esc(x.chi || "") + '</td><td class="so">' + esc(x.nam || "") + '</td><td class="so">' + G.soTien(x.soTien) + "</td><td>" + esc(x.ghiChu || "") + "</td></tr>"; }).join("") +
-        '</tbody><tfoot><tr><td colspan="3">Tổng cộng</td><td class="so">' + G.soTien(tong) + "</td><td></td></tr></tfoot></table></div></section>";
+      h += '<section><h2 style="margin-bottom:var(--sp-3)">Danh sách đóng góp</h2><div class="table-wrap"><table class="bang"><thead><tr><th scope="col">Họ tên</th>' + (HIEN_CHI ? '<th scope="col">Chi</th>' : "") + '<th scope="col">Năm</th><th scope="col" class="so">Số tiền</th><th scope="col">Ghi chú</th></tr></thead><tbody>' +
+        dg.map(function (x) { return "<tr><td>" + esc(x.ten) + "</td>" + (HIEN_CHI ? "<td>" + esc(x.chi || "") + "</td>" : "") + '<td class="so">' + esc(x.nam || "") + '</td><td class="so">' + G.soTien(x.soTien) + "</td><td>" + esc(x.ghiChu || "") + "</td></tr>"; }).join("") +
+        '</tbody><tfoot><tr><td colspan="' + (HIEN_CHI ? 3 : 2) + '">Tổng cộng</td><td class="so">' + G.soTien(tong) + "</td><td></td></tr></tfoot></table></div></section>";
     }
     var kh = q.khuyenHoc || [];
     if (kh.length) {
@@ -460,7 +471,8 @@
     document.title = (m && m[0] ? m[1] + " — " : "") + (TT.tieuDe || "Gia phả");
     if (cayHienTai && cayHienTai.huy && r.route !== "cay") { cayHienTai.huy(); cayHienTai = null; }
     try {
-      if (TRANG.hasOwnProperty(r.route)) TRANG[r.route](r.param || r.query, r.query);
+      if (r.route === "quyho" && !coQuy) trang404();
+      else if (TRANG.hasOwnProperty(r.route)) TRANG[r.route](r.param || r.query, r.query);
       else trang404();
     } catch (err) {
       console.error(err);

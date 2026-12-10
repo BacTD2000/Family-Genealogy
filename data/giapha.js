@@ -24,6 +24,8 @@ window.GIA_PHA = {
     loiNgo: "Cây có cội, nước có nguồn. Trang gia phả này giúp con cháu trong họ biết nguồn gốc tổ tiên, nhớ ngày giỗ và biết cách xưng hô với nhau.",
     thuyTo: ["1"],          // id của cụ Thủy tổ (người đứng đầu cây)
     soNgayBaoTruoc: 30,     // trang chủ báo trước các ngày giỗ trong bao nhiêu ngày
+    hienChi: true,           // false = ẩn mọi phần về Chi (dữ liệu chi vẫn giữ nguyên)
+    hienQuyHo: true,         // false = ẩn mục Quỹ họ
     duLieuMau: false         // đổi thành false khi đã nhập dữ liệu thật
   },
 

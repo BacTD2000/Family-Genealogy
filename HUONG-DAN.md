@@ -22,6 +22,8 @@ thongTin: {
   loiNgo: "Cây có cội, nước có nguồn...",
   thuyTo: ["1"],          // id của cụ Thủy tổ
   soNgayBaoTruoc: 30,     // trang chủ báo trước giỗ trong 30 ngày
+  hienChi: true,          // false = ẩn mọi phần về Chi (dữ liệu chi vẫn giữ nguyên)
+  hienQuyHo: true,        // false = ẩn mục Quỹ họ
   duLieuMau: false        // để false thì dòng "dữ liệu mẫu" sẽ không hiện nữa
 }
 ```
