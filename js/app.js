@@ -45,6 +45,13 @@
     return esc(s);
   }
   function eventItem(g) {
+    if (g.loai === "sinhnhat") {
+      var tuoi = +g.p.namSinh ? g.ngay.getFullYear() - g.p.namSinh : 0;
+      return '<li class="event"><span class="to-lich" aria-hidden="true"><span class="thang">Tháng ' + (g.ngay.getMonth() + 1) + '</span><span class="ngay">' +
+        g.ngay.getDate() + '</span><span class="am">Sinh nhật</span></span><div><div class="tieu-de">Sinh nhật ' + link(g.p) + '</div><div class="chi-tiet">' +
+        G.THU[g.ngay.getDay()] + ", " + G.fmtNgay(g.ngay) + (tuoi > 0 ? ". Tròn " + tuoi + " tuổi" : "") + "<br>" + esc(UI.moTaNgan(g.p)) + "</div></div>" +
+        UI.demNguoc(g.con) + "</li>";
+    }
     return '<li class="event">' + UI.toLich(g.ngay, g.am) +
       '<div><div class="tieu-de">' + tenGio(g) + '</div><div class="chi-tiet">' +
       G.THU[g.ngay.getDay()] + ", " + G.fmtNgay(g.ngay) + " (âm lịch " + G.fmtAm(g.am) + ")<br>" + moTaGio(g) + "</div></div>" +
@@ -132,7 +139,9 @@
 
   // ================= TRANG CHỦ =================
   function trangChu() {
-    var sap = G.dsGio.filter(function (g) { return g.con > 0 && g.con <= BAO_TRUOC; });
+    var sap = G.dsGio.concat(dsSinhNhat()).filter(function (g) { return g.con > 0 && g.con <= BAO_TRUOC; })
+      .sort(function (a, b) { return a.con - b.con; });
+    var coSinhNhat = sap.some(function (g) { return g.loai === "sinhnhat"; });
     var soDoi = dsDoi().length, chi = dauChi();
     function veDoi(cau) {
       return '<p class="cau-doi"><span class="sr-only">' + esc(cau) + "</span>" +
@@ -158,7 +167,7 @@
 
     h += khungBao();
 
-    h += '<div class="home-grid"><section aria-labelledby="h-sap"><div class="section-head"><h2 id="h-sap">Ngày giỗ sắp tới</h2>' +
+    h += '<div class="home-grid"><section aria-labelledby="h-sap"><div class="section-head"><h2 id="h-sap">' + (coSinhNhat ? "Giỗ, sinh nhật sắp tới" : "Ngày giỗ sắp tới") + '</h2>' +
       '<a href="#/gio">Xem cả năm</a></div>';
     h += sap.length ? '<ul class="event-list">' + sap.map(eventItem).join("") + "</ul>"
       : '<p class="muted">Không có ngày giỗ nào trong ' + BAO_TRUOC + " ngày tới.</p>";
@@ -323,7 +332,8 @@
       '<a class="btn btn-phu" href="#/xungho?a=' + esc(p.id) + '">' + icon("xungho") + "Người này là gì của tôi?</a></div></div></header>";
 
     var rows = [["Giới tính", p.gioiTinh === "nu" ? "Nữ" : "Nam"]];
-    if (p.namSinh) rows.push(["Năm sinh", esc(p.namSinh) + ' <span class="phu">Năm ' + G.AL.canChiNam(+p.namSinh) + "</span>"]);
+    if (p.ngaySinh) rows.push(["Ngày sinh", esc(p.ngaySinh) + ' <span class="phu">Dương lịch' + (p.namSinh ? ", năm " + G.AL.canChiNam(+p.namSinh) : "") + "</span>"]);
+    else if (p.namSinh) rows.push(["Năm sinh", esc(p.namSinh) + ' <span class="phu">Năm ' + G.AL.canChiNam(+p.namSinh) + "</span>"]);
     if (G.daMat(p)) {
       rows.push(["Ngày mất", p.ngayMat ? esc(p.ngayMat) + ' <span class="phu">Dương lịch</span>' : G.namMat(p) ? "Năm " + G.namMat(p) : "Không rõ"]);
       var gio = G.ngayGioAm(p);
@@ -355,7 +365,7 @@
     var ds = G.dsGio.filter(function (g) { return !chi || g.loai === "sukien" || g.p.chi === chi || (G.voChong(g.p)[0] && G.voChong(g.p)[0].chi === chi); });
     var h = '<div class="page-head"><h1>Ngày giỗ trong năm</h1><p>Sắp xếp theo ngày gần nhất. Ngày âm lịch được đổi sang dương lịch của năm nay.</p></div>' +
       '<div class="filters">' + selectHtml("g-chi", "Chi", chiOpts, chi) + "</div>";
-    if (!ds.length) h += UI.emptyState("Chưa có ngày giỗ", "Thêm <code>ngayMat</code> hoặc <code>ngayMatAm</code> cho người đã mất trong file dữ liệu.");
+    if (!ds.length) h += UI.emptyState("Chưa có ngày giỗ", "Thêm <code>gio: \"ngày/tháng\"</code> (âm lịch) hoặc <code>ngayMat</code> cho người đã mất trong file dữ liệu.");
     var nhom = [], theoThang = {};
     ds.forEach(function (g) {
       var k = g.am.thang;

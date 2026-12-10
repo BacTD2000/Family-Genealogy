@@ -22,6 +22,16 @@
   var byId = {};
   NGUOI.forEach(function (p) { p.id = String(p.id); byId[p.id] = p; });
 
+  // Cách ghi ngắn cho người nhập liệu:
+  //   gio: "27/04"           = ngày giỗ ÂM lịch (khi không nhớ năm sinh, năm mất), giống ngayMatAm
+  //   ngaySinh: "28/10/1990" = ngày sinh DƯƠNG lịch; tự lấy năm sinh nếu chưa ghi namSinh
+  NGUOI.forEach(function (p) {
+    if (p.gio && !p.ngayMatAm && !p.ngayMat) p.ngayMatAm = p.gio;
+    if (p.ngayMatAm) p.ngayMatAm = String(p.ngayMatAm).replace(/\s/g, "");
+    var ns = p.ngaySinh && String(p.ngaySinh).replace(/\s/g, "").split("/");
+    if (ns && ns.length === 3 && +ns[2] && !p.namSinh) p.namSinh = +ns[2];
+  });
+
   var conCua = {};
   NGUOI.forEach(function (p) {
     [p.cha, p.me].forEach(function (pid) {
@@ -120,7 +130,7 @@
   function ongBaHoa(p) { return p.gioiTinh === "nu" ? "Bà" : "Ông"; }
   function namSong(p) {
     var s = p.namSinh || "?";
-    if (daMat(p)) return s + " – " + (namMat(p) || "?");
+    if (daMat(p)) return p.namSinh || namMat(p) ? s + " – " + (namMat(p) || "?") : "";
     return p.namSinh ? "Sinh " + p.namSinh : "";
   }
 

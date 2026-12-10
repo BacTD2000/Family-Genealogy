@@ -57,7 +57,8 @@ Chọn **một** trong hai cách:
 | Biết ngày mất theo... | Ghi | Ví dụ |
 |---|---|---|
 | Dương lịch | `ngayMat: "ngày/tháng/năm"` | `ngayMat: "12/12/1985"` → web tự đổi sang âm lịch |
-| Âm lịch | `ngayMatAm: "ngày/tháng"` | `ngayMatAm: "15/8"` (nên ghi thêm `namMat: 1920`) |
+| Âm lịch | `gio: "ngày/tháng"` | `gio: "15/8"` (biết năm mất thì ghi thêm `namMat: 1920`) |
+| Chỉ nhớ ngày giỗ, không nhớ năm sinh, năm mất | `gio: "ngày/tháng"` | `{ id: "40", ten: "Thái Doãn A", gioiTinh: "nam", doi: 2, cha: "1", gio: "27/04" }` |
 
 - Đến ngày giỗ, khung đỏ trên trang chủ sẽ báo **"Hôm nay"**. Khi chưa đến, khung báo việc gần nhất sắp tới.
 - Các ngày giỗ trong 30 ngày tới cũng được hiện ở trang chủ.
@@ -66,8 +67,11 @@ Chọn **một** trong hai cách:
 
 ### Sinh nhật
 
-Muốn trang chủ báo sinh nhật của người còn sống, thêm `ngaySinh: "ngày/tháng"` (dương lịch), ví dụ `ngaySinh: "25/3"`.
-Không bắt buộc. Trang công khai nên chỉ ghi ngày/tháng, không cần ghi năm.
+Muốn trang chủ báo sinh nhật của người còn sống, thêm `ngaySinh` (dương lịch):
+- Đủ ngày tháng năm: `ngaySinh: "28/10/1990"` → web tự lấy năm sinh 1990 và tính tuổi.
+- Chỉ ngày tháng: `ngaySinh: "28/10"`.
+
+Không bắt buộc. Trang là công khai, nên chỉ ghi ngày sinh của người đồng ý.
 
 Khung trên trang chủ báo việc **hôm nay**; nếu hôm nay không có gì thì báo việc **gần nhất sắp tới** (giỗ, ngày chung của họ hoặc sinh nhật).
 

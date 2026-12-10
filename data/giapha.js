@@ -79,9 +79,12 @@ window.GIA_PHA = {
    * voChong   : danh sách id vợ/chồng, ví dụ ["7"] hoặc ["7","8"]
    * thuTu     : con thứ mấy trong nhà (để biết anh/em)
    * namSinh   : năm sinh, ví dụ 1945
-   * ngaySinh  : ngày sinh DƯƠNG lịch "ngày/tháng" (nếu muốn trang chủ báo sinh nhật; có thể bỏ)
+   * ngaySinh  : ngày sinh DƯƠNG lịch "ngày/tháng/năm" hoặc "ngày/tháng" -> trang chủ báo sinh nhật
+   *             (ghi đủ năm thì không cần ghi namSinh)
    * ngayMat   : ngày mất DƯƠNG lịch "ngày/tháng/năm" -> web tự tính ngày giỗ âm lịch
-   * ngayMatAm : ngày mất ÂM lịch "ngày/tháng" (dùng khi chỉ biết ngày âm)
+   * gio       : ngày giỗ ÂM lịch "ngày/tháng", ví dụ gio: "27/04"
+   *             -> dùng cho các cụ không nhớ năm sinh, năm mất, chỉ nhớ ngày giỗ
+   * ngayMatAm : giống "gio" (cách ghi cũ, vẫn dùng được)
    * daMat     : true nếu đã mất mà không rõ ngày
    * namMat    : năm mất (nếu biết)
    * mo        : nơi an táng;  moBanDo: link Google Maps của mộ
