@@ -79,6 +79,7 @@ window.GIA_PHA = {
    * voChong   : danh sách id vợ/chồng, ví dụ ["7"] hoặc ["7","8"]
    * thuTu     : con thứ mấy trong nhà (để biết anh/em)
    * namSinh   : năm sinh, ví dụ 1945
+   * ngaySinh  : ngày sinh DƯƠNG lịch "ngày/tháng" (nếu muốn trang chủ báo sinh nhật; có thể bỏ)
    * ngayMat   : ngày mất DƯƠNG lịch "ngày/tháng/năm" -> web tự tính ngày giỗ âm lịch
    * ngayMatAm : ngày mất ÂM lịch "ngày/tháng" (dùng khi chỉ biết ngày âm)
    * daMat     : true nếu đã mất mà không rõ ngày

@@ -50,6 +50,36 @@
       G.THU[g.ngay.getDay()] + ", " + G.fmtNgay(g.ngay) + " (âm lịch " + G.fmtAm(g.am) + ")<br>" + moTaGio(g) + "</div></div>" +
       UI.demNguoc(g.con) + "</li>";
   }
+  /** Sinh nhật (dương lịch) của người còn sống có ghi ngaySinh "ngày/tháng" hoặc "ngày/tháng/năm" */
+  function dsSinhNhat() {
+    var out = [];
+    NGUOI.forEach(function (p) {
+      var m = p.ngaySinh && String(p.ngaySinh).match(/^\s*(\d{1,2})\/(\d{1,2})/);
+      if (!m || G.daMat(p)) return;
+      var y = G.homNay.getFullYear(), nd = new Date(y, m[2] - 1, +m[1]);
+      if (nd < G.homNay) nd = new Date(y + 1, m[2] - 1, +m[1]);
+      out.push({ loai: "sinhnhat", p: p, ngay: nd, con: Math.round((nd - G.homNay) / G.MS_NGAY) });
+    });
+    return out;
+  }
+  /** Khung báo trên trang chủ: việc hôm nay, nếu không có thì việc gần nhất sắp tới */
+  function khungBao() {
+    var tatCa = G.dsGio.concat(dsSinhNhat()).sort(function (a, b) { return a.con - b.con; });
+    if (!tatCa.length) return "";
+    var gan = tatCa[0].con, ds = tatCa.filter(function (x) { return x.con === gan; }), ngay = ds[0].ngay;
+    var tieuDe = gan === 0 ? "Hôm nay" : gan === 1 ? "Ngày mai" : "Sắp tới, còn " + gan + " ngày";
+    var am = ds.filter(function (x) { return x.am; })[0];
+    var ngayChu = G.THU[ngay.getDay()] + ", " + G.fmtNgay(ngay) + (am ? " (âm lịch " + G.fmtAm(am.am) + ")" : "");
+    return '<section class="gio-homnay" aria-live="polite"><h2>' + icon("lich") + tieuDe + '</h2><p class="ngay-bao">' + ngayChu + "</p><ul>" +
+      ds.map(function (x) {
+        if (x.loai === "sinhnhat") {
+          var tuoi = +x.p.namSinh ? x.ngay.getFullYear() - x.p.namSinh : 0;
+          return "<li>Sinh nhật " + link(x.p) + '<span class="chi-tiet">' + esc(UI.moTaNgan(x.p)) + (tuoi > 0 ? ". Tròn " + tuoi + " tuổi" : "") + "</span></li>";
+        }
+        return "<li>" + (x.loai === "sukien" ? "<b>" + esc(x.s.ten) + "</b>" : "Giỗ " + G.ongBa(x.p) + " " + link(x.p)) +
+          '<span class="chi-tiet">' + moTaGio(x) + "</span></li>";
+      }).join("") + "</ul></section>";
+  }
   function selectHtml(id, nhan, opts, chon) {
     if (/-chi$/.test(id) && !dsChi().length) return "";
     return '<div class="field"><label class="field-label" for="' + id + '">' + nhan + '</label><select class="select" id="' + id + '">' +
@@ -102,7 +132,6 @@
 
   // ================= TRANG CHỦ =================
   function trangChu() {
-    var gioHomNay = G.dsGio.filter(function (g) { return g.con === 0; });
     var sap = G.dsGio.filter(function (g) { return g.con > 0 && g.con <= BAO_TRUOC; });
     var soDoi = dsDoi().length, chi = dauChi();
     function veDoi(cau) {
@@ -127,13 +156,7 @@
       '<a class="btn btn-nhe" href="#/xungho">' + icon("xungho") + "Cách xưng hô</a></div>" +
       "</div>" + veDoi(CAU_DOI[0]) + "</div></section>";
 
-    if (gioHomNay.length) {
-      h += '<section class="gio-homnay" aria-live="polite"><h2>' + icon("lich") + "Hôm nay là ngày giỗ</h2><ul>" +
-        gioHomNay.map(function (g) {
-          return "<li>" + (g.loai === "sukien" ? "<b>" + esc(g.s.ten) + "</b>" : "Giỗ " + G.ongBa(g.p) + " " + link(g.p)) +
-            '<span class="chi-tiet">' + moTaGio(g) + "</span></li>";
-        }).join("") + "</ul></section>";
-    }
+    h += khungBao();
 
     h += '<div class="home-grid"><section aria-labelledby="h-sap"><div class="section-head"><h2 id="h-sap">Ngày giỗ sắp tới</h2>' +
       '<a href="#/gio">Xem cả năm</a></div>';

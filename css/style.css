@@ -413,6 +413,7 @@ dialog.sheet-dialog::backdrop { background: var(--color-overlay); transition: op
   outline: var(--bw-hair) solid var(--color-ornament); outline-offset: -7px;
 }
 .gio-homnay h2 { color: var(--mau-dong-nhat); font-size: var(--fs-lg); margin-bottom: var(--sp-2); display: flex; align-items: center; gap: var(--sp-3); }
+.gio-homnay .ngay-bao { margin: 0 0 var(--sp-2); color: var(--mau-dong-nhat); font-variant-numeric: tabular-nums; }
 .gio-homnay ul { margin: 0; padding: 0; list-style: none; }
 .gio-homnay li { padding: var(--sp-1) 0; }
 .gio-homnay a { color: var(--color-on-primary); font-family: var(--font-serif); font-weight: var(--fw-semibold); font-size: var(--fs-md); text-decoration-color: rgba(255, 255, 255, 0.5); }

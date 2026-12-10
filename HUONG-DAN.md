@@ -59,10 +59,17 @@ Chọn **một** trong hai cách:
 | Dương lịch | `ngayMat: "ngày/tháng/năm"` | `ngayMat: "12/12/1985"` → web tự đổi sang âm lịch |
 | Âm lịch | `ngayMatAm: "ngày/tháng"` | `ngayMatAm: "15/8"` (nên ghi thêm `namMat: 1920`) |
 
-- Đến ngày giỗ, trang chủ sẽ tự hiện **"Hôm nay là ngày giỗ"**.
+- Đến ngày giỗ, khung đỏ trên trang chủ sẽ báo **"Hôm nay"**. Khi chưa đến, khung báo việc gần nhất sắp tới.
 - Các ngày giỗ trong 30 ngày tới cũng được hiện ở trang chủ.
 - Giỗ ngày 30 mà năm đó tháng âm chỉ có 29 ngày thì web lấy ngày 29.
 - Người đã mất mà không rõ ngày thì ghi `daMat: true`.
+
+### Sinh nhật
+
+Muốn trang chủ báo sinh nhật của người còn sống, thêm `ngaySinh: "ngày/tháng"` (dương lịch), ví dụ `ngaySinh: "25/3"`.
+Không bắt buộc. Trang công khai nên chỉ ghi ngày/tháng, không cần ghi năm.
+
+Khung trên trang chủ báo việc **hôm nay**; nếu hôm nay không có gì thì báo việc **gần nhất sắp tới** (giỗ, ngày chung của họ hoặc sinh nhật).
 
 ## 5. Ngày chung của cả họ (Giỗ Tổ, tảo mộ...)
 
