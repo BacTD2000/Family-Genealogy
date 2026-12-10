@@ -172,7 +172,7 @@
     var chiOpts = [["", "Tất cả"]].concat(dsChi().map(function (c) { return [c, "Chi " + c]; }));
     app.innerHTML = '<div class="page-head"><h1>Tìm người</h1><p>Gõ tên, tên húy hoặc tên thường gọi. Không cần gõ dấu.</p></div>' +
       '<div class="field"><label class="field-label" for="q">Tên người cần tìm</label><div class="search-box">' + icon("tim") +
-      '<input class="input input-lon" type="search" id="q" name="q" value="' + esc(query.q || "") + '" placeholder="Ví dụ: nguyen van an…" autocomplete="off" spellcheck="false"></div></div>' +
+      '<input class="input input-lon" type="search" id="q" name="q" value="' + esc(query.q || "") + '" placeholder="Ví dụ: Thái Doãn A…" autocomplete="off" spellcheck="false"></div></div>' +
       '<div class="filters">' + selectHtml("f-doi", "Đời", doiOpts, query.doi) + selectHtml("f-chi", "Chi", chiOpts, query.chi) +
       selectHtml("f-gt", "Giới tính", [["", "Tất cả"], ["nam", "Nam"], ["nu", "Nữ"]], query.gt) +
       selectHtml("f-tt", "Tình trạng", [["", "Tất cả"], ["song", "Còn sống"], ["mat", "Đã mất"]], query.tt) + "</div>" +
