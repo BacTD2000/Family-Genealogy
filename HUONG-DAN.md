@@ -3,6 +3,17 @@
 Cả trang web chỉ lấy dữ liệu từ **một file duy nhất**: `data/giapha.js`.
 Muốn thêm người, sửa ngày giỗ hay đổi tên họ thì chỉ cần sửa file này.
 
+## 0. Nhập nhiều người bằng Excel (khuyên dùng)
+
+1. Mở file **Nhap-gia-pha.xlsx**, đọc trang "Hướng dẫn", điền trang "Danh sách người" (mỗi dòng một người).
+2. Gửi file đã điền cho người quản lý trang (hoặc Claude). Người đó chạy:
+   `python tools/giapha_excel.py nhap Nhap-gia-pha.xlsx`
+   Công cụ kiểm tra lỗi (trùng mã, sai mã cha, sai ngày...). Có lỗi thì báo số dòng và **không** ghi gì.
+3. Không lỗi thì `data/giapha.js` được cập nhật, sau đó đưa lên GitHub.
+
+Muốn lấy dữ liệu đang có trên web ra Excel: `python tools/giapha_excel.py xuat Nhap-gia-pha.xlsx`.
+File Excel chứa thông tin cá nhân nên **không** đưa lên GitHub (đã chặn trong `.gitignore`).
+
 ## 1. Sửa trực tiếp trên GitHub (không cần cài gì)
 
 1. Mở kho mã trên GitHub, vào thư mục `data`, bấm vào file `giapha.js`.

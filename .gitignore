@@ -3,3 +3,8 @@
 .claude/settings.local.json
 __pycache__/
 .claude/skills/ui-ux-pro-max/scripts/tests/
+
+# File Excel nhập gia phả chứa thông tin cá nhân: không đưa lên GitHub công khai
+*.xlsx
+~$*.xlsx
+__pycache__/
