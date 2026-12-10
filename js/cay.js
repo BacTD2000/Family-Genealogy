@@ -106,7 +106,7 @@
         var n = L.all[id], p = n.p;
         if (!doiDaVe[n.depth]) {
           doiDaVe[n.depth] = true;
-          h += '<div class="tree-doi" style="top:' + (n.y + 6) + 'px;left:12px">Đời ' + (p.doi || n.depth + 1) + "</div>";
+          h += '<div class="tree-doi" data-doi="' + n.depth + '" style="top:' + (n.y + 6) + 'px;left:12px">Đời ' + (p.doi || n.depth + 1) + "</div>";
         }
         var vc = g.voChong(p);
         var cls = "tnode" + (g.daMat(p) ? " mat" : "") + (dongHo[id] ? " dong-ho" : "") + (S.chon === id ? " chon" : "") +
@@ -118,8 +118,10 @@
           (ns ? '<span class="tnode-nam">' + esc(ns) + "</span>" : "") +
           '<span class="tnode-tags">' + (p.chi ? ui.tagChi(p.chi) : "") + (g.daMat(p) ? '<span class="tag tag-mat">Đã mất</span>' : "") + "</span>" +
           "</button>" +
-          (vc.length ? '<div class="tnode-vc" title="' + esc(vc.map(function (v) { return v.ten; }).join(", ")) + '">' + (p.gioiTinh === "nu" ? "Chồng: " : "Vợ: ") +
-            esc(vc.map(function (v) { return v.ten; }).join(", ")) + "</div>" : "") +
+          (vc.length ? '<ul class="tnode-vc">' + vc.map(function (v) {
+            return '<li><span class="nhan">' + (p.gioiTinh === "nu" ? "Chồng" : "Vợ") + '</span><a href="#/nguoi/' + esc(v.id) + '">' + esc(v.ten) + "</a>" +
+              (g.namSong(v) ? '<span class="nam">' + esc(g.namSong(v)) + "</span>" : "") + "</li>";
+          }).join("") + "</ul>" : "") +
           (n.soCon ? '<button type="button" class="tnode-mo" data-mo="' + esc(id) + '" aria-expanded="' + (!S.thuGon.has(id)) + '" aria-label="' +
             esc((S.thuGon.has(id) ? "Mở " : "Thu gọn ") + n.soCon + " người con của " + p.ten) + '">' +
             (S.thuGon.has(id) ? icon("cong") + n.soCon : icon("tru")) + "</button>" : "") +
@@ -131,6 +133,15 @@
       // Đo chiều cao thật (một lần đọc layout cho cả cây) rồi vẽ đường nối
       heights = {};
       Object.keys(nodeEls).forEach(function (id) { heights[id] = nodeEls[id].offsetHeight; });
+      // Khoảng cách giữa các đời giãn theo ô cao nhất của đời trên (ví dụ người có nhiều vợ)
+      var caoNhat = {};
+      Object.keys(L.all).forEach(function (id) { var dp = L.all[id].depth; caoNhat[dp] = Math.max(caoNhat[dp] || 0, heights[id]); });
+      var yDoi = [TOP];
+      for (var i = 1; i <= L.maxDepth; i++) yDoi[i] = yDoi[i - 1] + Math.max(LV, (caoNhat[i - 1] || 0) + 64);
+      L.cao = yDoi[L.maxDepth] + (caoNhat[L.maxDepth] || 0) + 40;
+      Object.keys(L.all).forEach(function (id) { var n = L.all[id]; n.y = yDoi[n.depth]; nodeEls[id].style.top = n.y + "px"; });
+      stage.querySelectorAll(".tree-doi").forEach(function (el) { el.style.top = (yDoi[+el.dataset.doi] + 6) + "px"; });
+      stage.querySelector("#tree-links").setAttribute("height", L.cao);
       var d = "", dHo = "";
       Object.keys(L.all).forEach(function (id) {
         var n = L.all[id];
@@ -157,7 +168,7 @@
     function kichThuoc() { return { w: vp.clientWidth, h: vp.clientHeight }; }
     function vuaManHinh(hoatHinh) {
       var kt = kichThuoc();
-      var bw = L.width + 20, bh = TOP + L.maxDepth * LV + 150;
+      var bw = L.width + 20, bh = L.cao || TOP + L.maxDepth * LV + 150;
       var k = Math.max(K_MIN, Math.min(1, (kt.w - 32) / bw, (kt.h - 32) / bh));
       S.view = { k: k, x: Math.max(16, (kt.w - bw * k) / 2), y: 16 };
       apDung(hoatHinh);
@@ -165,7 +176,7 @@
     /** Lần đầu mở: chữ không nhỏ hơn 70% để người lớn tuổi đọc được, căn theo cụ Thủy tổ */
     function khungBanDau() {
       var kt = kichThuoc();
-      var bw = L.width + 20, bh = TOP + L.maxDepth * LV + 150;
+      var bw = L.width + 20, bh = L.cao || TOP + L.maxDepth * LV + 150;
       var k = Math.max(0.7, Math.min(1, (kt.w - 32) / bw, (kt.h - 32) / bh));
       var x = bw * k <= kt.w ? (kt.w - bw * k) / 2 : kt.w / 2 - (L.roots[0] ? L.roots[0].cx : 0) * k;
       S.view = { k: k, x: x, y: 16 };

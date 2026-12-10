@@ -57,11 +57,20 @@
 .tnode-ten { font-family: var(--font-serif); font-weight: var(--fw-semibold); font-size: var(--fs-base); line-height: var(--lh-snug); color: var(--color-heading); transition: color var(--dur-fast) var(--ease-out); }
 .tnode-nam { font-size: var(--fs-xs); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .tnode-tags { display: flex; gap: var(--sp-1); margin-top: 2px; }
+/* Vợ / chồng: mỗi người một dòng, bấm tên để xem hồ sơ */
 .tnode-vc {
-  font-size: var(--fs-xs); color: var(--color-text-muted); line-height: var(--lh-snug);
-  padding: var(--sp-1) var(--sp-3) var(--sp-2); border-top: var(--bw-hair) dashed var(--color-border);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  list-style: none; margin: 0; padding: var(--sp-1) var(--sp-3) var(--sp-4);
+  border-top: var(--bw-hair) dashed var(--color-border); background: var(--color-sunken);
+  border-radius: 0 0 var(--r-md) var(--r-md);
 }
+.tnode-vc li { display: grid; grid-template-columns: 2.6em 1fr; align-items: baseline; column-gap: var(--sp-2); padding: 2px 0; line-height: var(--lh-snug); }
+.tnode-vc .nhan { font-size: var(--fs-xs); color: var(--color-text-muted); }
+.tnode-vc a {
+  font-family: var(--font-serif); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--color-text);
+  text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: 3px;
+}
+.tnode-vc a:hover { color: var(--color-primary); text-decoration-color: currentColor; }
+.tnode-vc .nam { grid-column: 2; font-size: var(--fs-xs); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .tnode-mo {
   position: absolute; left: 50%; bottom: -0.95rem; transform: translateX(-50%);
   min-width: 1.9rem; height: 1.9rem; padding: 0 0.45rem; border-radius: var(--r-pill);
