@@ -13,8 +13,8 @@ window.GIA_PHA = {
 
   // ----- THÔNG TIN CHUNG -----
   thongTin: {
-    tenHo: "Họ Thái Doãn",
-    tieuDe: "Gia phả Họ Thái Doãn",
+    tenHo: "Con cháu Cố Biểu",
+    tieuDe: "Gia phả Con cháu Cố Biểu",
     queQuan: "Xóm Mới, Xuân Lộc, Hà Tĩnh",
     hoanhPhi: "Uống nước nhớ nguồn",   // dòng chữ trên cùng trang chủ (có thể bỏ)
     cauDoi: [                          // câu đối ở trang chủ: [vế trên, vế dưới] (có thể bỏ)
