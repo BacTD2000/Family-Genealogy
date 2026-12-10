@@ -18,6 +18,7 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+from openpyxl.workbook.defined_name import DefinedName
 from openpyxl.worksheet.datavalidation import DataValidation
 
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,14 +35,12 @@ COT = [
     ("Họ và tên *", "ten", "chu", 24, "Họ tên đầy đủ, ví dụ: Thái Doãn Phúc"),
     ("Tên khác", "tenKhac", "chu", 20, "Tên húy, tên tự, tên thường gọi (nếu có)"),
     ("Giới tính *", "gioiTinh", "gioitinh", 10, "Chọn Nam hoặc Nữ"),
-    ("Đời", "doi", "so", 6, "Đời thứ mấy. Cụ Thủy tổ là đời 1."),
-    ("Chi", "chi", "chu", 6, "Chi mấy (để trống nếu chưa chia chi)"),
-    ("Mã số cha", "cha", "ma", 10, "Ghi MÃ SỐ của người cha (cột A), không ghi tên"),
-    ("→ Tên cha (tự hiện)", None, "congthuc_cha", 20, "Ô này tự hiện tên cha để bạn kiểm tra. Không cần gõ."),
-    ("Mã số mẹ", "me", "ma", 10, "Ghi MÃ SỐ của người mẹ (nếu mẹ có trong danh sách)"),
-    ("→ Tên mẹ (tự hiện)", None, "congthuc_me", 20, "Ô này tự hiện tên mẹ để bạn kiểm tra. Không cần gõ."),
-    ("Mã số vợ/chồng", "voChong", "dsma", 14, "MÃ SỐ của vợ/chồng. Nhiều người thì cách nhau dấu phẩy, ví dụ: 2, 30"),
-    ("Con thứ", "thuTu", "so", 8, "Là con thứ mấy trong nhà (1, 2, 3...) để biết anh/em"),
+    ("Đời", "doi", "so", 7, "Bấm mũi tên để chọn đời. Cụ Thủy tổ là đời 1."),
+    ("Chi", "chi", "chu", 7, "Bấm mũi tên để chọn chi (để trống nếu chưa chia chi)"),
+    ("Mã số cha", "cha", "nguoi", 26, "Bấm mũi tên, chọn người cha trong danh sách. Người cha phải có dòng riêng trước."),
+    ("Mã số mẹ", "me", "nguoi", 26, "Bấm mũi tên, chọn người mẹ trong danh sách (nếu mẹ có trong danh sách)."),
+    ("Mã số vợ/chồng", "voChong", "dsnguoi", 26, "Bấm mũi tên, chọn vợ/chồng. Nhiều vợ: gõ thêm mã số, cách nhau dấu phẩy, ví dụ: 2, 30"),
+    ("Con thứ", "thuTu", "so", 8, "Bấm mũi tên: con thứ mấy trong nhà, để biết anh/em"),
     ("Năm sinh", "namSinh", "so", 9, "Ví dụ: 1945. Không nhớ thì để trống."),
     ("Ngày sinh (dương lịch)", "ngaySinh", "ngay", 14, "ngày/tháng/năm, ví dụ 28/10/1990. Trang chủ sẽ báo sinh nhật. Chỉ ghi nếu người đó đồng ý."),
     ("Đã mất", "daMat", "co", 8, "Chọn Có nếu người này đã mất mà không rõ ngày, năm mất và ngày giỗ"),
@@ -59,7 +58,8 @@ COT_SUKIEN = [
     ("Ghi chú", "ghiChu", 50, "Ví dụ: Con cháu về nhà thờ họ dự lễ."),
 ]
 THU_TU_KHOA = [c[1] for c in COT if c[1]]
-SO_DONG_CONG_THUC = 1000  # công thức "tự hiện tên" có sẵn tới dòng này
+SO_DONG_CONG_THUC = 1000  # các ô chọn (dropdown) có sẵn tới dòng này
+SHEET_DM = "Danh mục"  # trang ẩn chứa danh sách "mã - tên" cho ô chọn cha, mẹ, vợ/chồng
 
 MAU_SON, MAU_GIAY, MAU_DONG = "781F25", "FAF5E8", "B28B46"
 FONT = "Arial"
@@ -175,9 +175,9 @@ def sang_o(p, khoa, kieu):
         return "Nữ" if v == "nu" else "Nam"
     if kieu == "co":
         return "Có" if v else None
-    if kieu == "dsma":
+    if kieu == "dsnguoi":
         return ", ".join(str(x) for x in v)
-    if kieu in ("ma", "ngay", "giỗ", "chu"):
+    if kieu in ("ma", "nguoi", "ngay", "giỗ", "chu"):
         return str(v)
     return v
 
@@ -193,8 +193,6 @@ def xuat(duong_dan):
     vien = Border(bottom=Side(style="thin", color="C9B98F"))
     tieu_de_font = Font(name=FONT, bold=True, color="FFFFFF", size=11)
     tieu_de_nen = PatternFill("solid", fgColor=MAU_SON)
-    ct_font = Font(name=FONT, italic=True, color="6B5E52", size=11)
-    ct_nen = PatternFill("solid", fgColor="EFE6D2")
     thuong = Font(name=FONT, size=11)
 
     # --- Hướng dẫn ---
@@ -209,8 +207,9 @@ def xuat(duong_dan):
         ("1. Mở trang \"%s\". Mỗi dòng là một người (cả con dâu, con rể)." % SHEET_NGUOI, None),
         ("2. Các cột có dấu * là bắt buộc: Mã số, Họ và tên, Giới tính.", None),
         ("3. Mỗi người có một MÃ SỐ riêng, không trùng nhau (1, 2, 3...). Đã dùng rồi thì đừng đổi.", None),
-        ("4. Cha, mẹ, vợ/chồng: ghi MÃ SỐ của người đó, không ghi tên. Cột \"→ Tên cha\" sẽ tự hiện tên để bạn kiểm tra.", None),
-        ("   Nếu cột đó hiện \"⚠ không có mã này\" là bạn ghi sai mã.", None),
+        ("4. Các cột Giới tính, Đời, Chi, Con thứ, Cha, Mẹ, Vợ/chồng, Đã mất có MŨI TÊN: bấm vào ô rồi chọn, khỏi gõ.", None),
+        ("   Cha, mẹ, vợ/chồng hiện dạng \"mã số - họ tên\", ví dụ \"3 - Thái Đình 1\". Hãy nhập dòng của cha mẹ trước, rồi mới chọn.", None),
+        ("   Gõ tay chỉ mã số (ví dụ 3) cũng được. Người có hai vợ: chọn một bà, rồi gõ thêm \", 30\" cho bà thứ hai.", None),
         ("5. Ngày tháng gõ theo dạng ngày/tháng/năm, ví dụ 28/10/1990. Ngày giỗ âm lịch gõ ngày/tháng, ví dụ 27/04.", None),
         ("", None),
         ("NGƯỜI ĐÃ MẤT, chọn MỘT trong các cách:", "dam"),
@@ -243,40 +242,52 @@ def xuat(duong_dan):
         o.alignment = Alignment(wrap_text=True, vertical="center", horizontal="center")
         o.comment = Comment(ghi_chu, "Gia phả")
         ws.column_dimensions[get_column_letter(j)].width = rong
-        if kieu in ("ma", "dsma", "ngay", "giỗ", "chu"):
+        if kieu in ("ma", "nguoi", "dsnguoi", "ngay", "giỗ", "chu"):
             for r in range(2, SO_DONG_CONG_THUC + 1):
                 ws.cell(row=r, column=j).number_format = "@"
     ws.row_dimensions[1].height = 48
 
+    ten_theo_ma = {str(p["id"]): p.get("ten", "") for p in nguoi}
+
+    def nhan(ma):  # "3" -> "3 - Thái Đình 1", giống chữ trong ô chọn
+        return "%s - %s" % (ma, ten_theo_ma[ma]) if ma in ten_theo_ma else ma
+
     for r, p in enumerate(nguoi, start=2):
         for j, (td, khoa, kieu, _, _) in enumerate(COT, start=1):
             if khoa:
-                o = ws.cell(row=r, column=j, value=sang_o(p, khoa, kieu))
+                v = sang_o(p, khoa, kieu)
+                if v and kieu in ("nguoi", "dsnguoi"):
+                    v = ", ".join(nhan(x.strip()) for x in v.split(","))
+                o = ws.cell(row=r, column=j, value=v)
                 o.font = thuong
                 o.border = vien
                 o.alignment = Alignment(vertical="top", wrap_text=khoa == "tieuSu")
 
+    def chon(cot, nguon, bat_loi, loi=""):
+        dv = DataValidation(type="list", formula1=nguon, allow_blank=True, showErrorMessage=bat_loi,
+                            error=loi, errorTitle="Chọn trong danh sách")
+        ws.add_data_validation(dv)
+        for khoa in cot:
+            c = get_column_letter(vi_tri[khoa])
+            dv.add("%s2:%s%d" % (c, c, SO_DONG_CONG_THUC))
+
+    chon(["gioiTinh"], '"Nam,Nữ"', True, "Chọn Nam hoặc Nữ")
+    chon(["daMat"], '"Có"', False)
+    chon(["doi"], '"%s"' % ",".join(str(i) for i in range(1, 31)), False)
+    chon(["thuTu"], '"%s"' % ",".join(str(i) for i in range(1, 21)), False)
+    chon(["chi"], '"%s"' % ",".join(str(i) for i in range(1, 21)), False)
+    # Cha, mẹ, vợ/chồng: chọn từ danh sách "mã - tên" tự cập nhật theo các dòng đã nhập
+    dm = wb.create_sheet(SHEET_DM)
+    dm["A1"] = "Danh sách để chọn (tự tạo, đừng sửa)"
     cot_ma = get_column_letter(vi_tri["id"])
     cot_ten = get_column_letter(vi_tri["ten"])
-    for j, (td, khoa, kieu, _, _) in enumerate(COT, start=1):
-        if kieu.startswith("congthuc"):
-            nguon = get_column_letter(j - 1)
-            for r in range(2, SO_DONG_CONG_THUC + 1):
-                o = ws.cell(row=r, column=j,
-                            value='=IF(%s%d="","",IFERROR(INDEX($%s:$%s,MATCH(%s%d&"",$%s:$%s,0)),"⚠ không có mã này"))'
-                            % (nguon, r, cot_ten, cot_ten, nguon, r, cot_ma, cot_ma))
-                o.font = ct_font
-                o.fill = ct_nen
-
-    dv_gt = DataValidation(type="list", formula1='"Nam,Nữ"', allow_blank=True,
-                           error="Chọn Nam hoặc Nữ", errorTitle="Giới tính", showErrorMessage=True)
-    dv_co = DataValidation(type="list", formula1='"Có"', allow_blank=True)
-    ws.add_data_validation(dv_gt)
-    ws.add_data_validation(dv_co)
-    c_gt = get_column_letter(vi_tri["gioiTinh"])
-    c_co = get_column_letter(vi_tri["daMat"])
-    dv_gt.add("%s2:%s%d" % (c_gt, c_gt, SO_DONG_CONG_THUC))
-    dv_co.add("%s2:%s%d" % (c_co, c_co, SO_DONG_CONG_THUC))
+    for r in range(2, SO_DONG_CONG_THUC + 1):
+        dm.cell(row=r, column=1, value="=IF('%s'!%s%d=\"\",\"\",'%s'!%s%d&\" - \"&'%s'!%s%d)"
+                % (SHEET_NGUOI, cot_ma, r, SHEET_NGUOI, cot_ma, r, SHEET_NGUOI, cot_ten, r))
+    dm.sheet_state = "hidden"
+    wb.defined_names["DS_NGUOI"] = DefinedName("DS_NGUOI", attr_text="OFFSET('%s'!$A$2,0,0,MAX(1,COUNTA('%s'!$%s:$%s)-1),1)"
+                                               % (SHEET_DM, SHEET_NGUOI, cot_ma, cot_ma))
+    chon(["cha", "me", "voChong"], "DS_NGUOI", False)
     ws.freeze_panes = "C2"
     ws.auto_filter.ref = "A1:%s1" % get_column_letter(len(COT))
 
@@ -312,6 +323,11 @@ def chu(v):
     if isinstance(v, float) and v.is_integer():
         v = int(v)
     return str(v).strip()
+
+
+def lay_ma(v):
+    """Ô chọn ghi "3 - Thái Đình 1" hoặc chỉ "3": lấy mã số đứng trước dấu " - "."""
+    return re.split(r"\s+-\s+|\s+-$", chu(v), maxsplit=1)[0].strip()
 
 
 def doc_ngay(v, can_nam):
@@ -395,9 +411,9 @@ def nhap(duong_dan):
         if chu(o["chi"]):
             p["chi"] = chu(o["chi"])
         for khoa in ("cha", "me"):
-            if chu(o[khoa]):
-                p[khoa] = chu(o[khoa])
-        vc = [x.strip() for x in re.split(r"[,;]", chu(o["voChong"])) if x.strip()]
+            if lay_ma(o[khoa]):
+                p[khoa] = lay_ma(o[khoa])
+        vc = [lay_ma(x) for x in re.split(r"[,;]", chu(o["voChong"])) if lay_ma(x)]
         if vc:
             p["voChong"] = vc
         try:
@@ -434,7 +450,7 @@ def nhap(duong_dan):
         r = p["_dong"]
         for khoa, ten in (("cha", "Mã số cha"), ("me", "Mã số mẹ")):
             if p.get(khoa) and p[khoa] not in theo_ma:
-                loi.append("Dòng %d (%s): %s %s không có trong danh sách" % (r, p["ten"], ten, p[khoa]))
+                loi.append("Dòng %d (%s): %s %s không có trong danh sách (hãy chọn bằng mũi tên)" % (r, p["ten"], ten, p[khoa]))
             if p.get(khoa) == p.get("id"):
                 loi.append("Dòng %d (%s): %s trùng chính mình" % (r, p["ten"], ten))
         for m in p.get("voChong", []):
