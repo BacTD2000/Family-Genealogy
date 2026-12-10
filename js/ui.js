@@ -103,7 +103,7 @@
     var g = G(), id = "pk" + (++demPicker);
     box.innerHTML = '<div class="field"><label class="field-label" for="' + id + '">' + esc(nhan) + "</label>" +
       '<div class="picker search-box">' + icon("tim") +
-      '<input class="input" type="text" id="' + id + '" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + id + '-ds" placeholder="' + esc(goiY || "Gõ tên, ví dụ: nguyen van an…") + '" autocomplete="off" spellcheck="false">' +
+      '<input class="input" type="text" id="' + id + '" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + id + '-ds" placeholder="' + esc(goiY || "Gõ tên, ví dụ: Thái Doãn A…") + '" autocomplete="off" spellcheck="false">' +
       '<ul class="picker-list" id="' + id + '-ds" role="listbox" hidden></ul></div>' +
       '<div class="picker-chosen" aria-live="polite"></div></div>';
     var inp = box.querySelector("input"), list = box.querySelector("ul"), chosen = box.querySelector(".picker-chosen");
