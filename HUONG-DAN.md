@@ -17,6 +17,8 @@ thongTin: {
   tenHo: "Họ Nguyễn",
   tieuDe: "Gia phả Họ Nguyễn",
   queQuan: "Làng ..., xã ..., tỉnh ...",
+  hoanhPhi: "Uống nước nhớ nguồn",   // chữ trên cùng trang chủ (có thể bỏ)
+  cauDoi: ["Vế trên...", "Vế dưới..."], // câu đối hai bên trang chủ (có thể bỏ)
   loiNgo: "Cây có cội, nước có nguồn...",
   thuyTo: ["1"],          // id của cụ Thủy tổ
   soNgayBaoTruoc: 30,     // trang chủ báo trước giỗ trong 30 ngày

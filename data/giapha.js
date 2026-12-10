@@ -16,6 +16,11 @@ window.GIA_PHA = {
     tenHo: "Họ Nguyễn",
     tieuDe: "Gia phả Họ Nguyễn",
     queQuan: "Làng Phúc Lộc, xã An Hòa, tỉnh Mẫu (dữ liệu mẫu)",
+    hoanhPhi: "Uống nước nhớ nguồn",   // dòng chữ trên cùng trang chủ (có thể bỏ)
+    cauDoi: [                          // câu đối ở trang chủ: [vế trên, vế dưới] (có thể bỏ)
+      "Cây có cội mới nở cành xanh ngọn",
+      "Nước có nguồn mới bể rộng sông sâu"
+    ],
     loiNgo: "Cây có cội, nước có nguồn. Trang gia phả này giúp con cháu trong họ biết nguồn gốc tổ tiên, nhớ ngày giỗ và biết cách xưng hô với nhau.",
     thuyTo: ["1"],          // id của cụ Thủy tổ (người đứng đầu cây)
     soNgayBaoTruoc: 30,     // trang chủ báo trước các ngày giỗ trong bao nhiêu ngày

@@ -1,237 +1,154 @@
-/* Gia phả — xử lý giao diện (không cần máy chủ, chạy được trên GitHub Pages) */
+/*
+ * Gia phả — các trang và điều hướng.
+ * Logic nghiệp vụ: js/logic.js (window.GP). Component: js/ui.js (window.UI).
+ * Cây gia phả: js/cay.js. Quy chuẩn thiết kế: .claude/skills/genealogy-design
+ */
 (function () {
   "use strict";
-
-  var D = window.GIA_PHA || { thongTin: {}, nguoi: [] };
-  var TT = D.thongTin || {};
-  var NGUOI = D.nguoi || [];
-  var AL = window.AmLich;
   var app = document.getElementById("app");
-  var MS_NGAY = 86400000;
+  var icon = window.UI_ICON.icon, matTrongDong = window.UI_ICON.matTrongDong;
 
-  // ================= CHUẨN BỊ DỮ LIỆU =================
-  var byId = {};
-  NGUOI.forEach(function (p) { p.id = String(p.id); byId[p.id] = p; });
-
-  var conCua = {};
-  NGUOI.forEach(function (p) {
-    [p.cha, p.me].forEach(function (pid) {
-      if (pid && byId[pid]) (conCua[pid] = conCua[pid] || []).push(p);
-    });
-  });
-  function soSanhThuTu(a, b) {
-    var ta = a.thuTu || 99, tb = b.thuTu || 99;
-    if (ta !== tb) return ta - tb;
-    return (a.namSinh || 9999) - (b.namSinh || 9999);
-  }
-  Object.keys(conCua).forEach(function (k) { conCua[k].sort(soSanhThuTu); });
-
-  function con(p) { return conCua[p.id] || []; }
-  function voChong(p) { return (p.voChong || []).map(function (id) { return byId[id]; }).filter(Boolean); }
-
-  // Người huyết thống = con cháu của Thủy tổ
-  var thuyTo = (TT.thuyTo || []).map(function (id) { return byId[String(id)]; }).filter(Boolean);
-  if (!thuyTo.length && NGUOI.length) thuyTo = [NGUOI[0]];
-  var huyetThong = {};
-  (function () {
-    var q = thuyTo.slice();
-    while (q.length) {
-      var p = q.shift();
-      if (huyetThong[p.id]) continue;
-      huyetThong[p.id] = true;
-      con(p).forEach(function (c) { q.push(c); });
-    }
-  })();
-
-  function daMat(p) { return !!(p.ngayMat || p.ngayMatAm || p.daMat || p.namMat); }
-  function namMat(p) {
-    if (p.namMat) return p.namMat;
-    if (p.ngayMat) { var s = String(p.ngayMat).split("/"); return +s[2] || null; }
-    return null;
+  // ================= DỮ LIỆU LỖI =================
+  if (!window.GP || window.GP.loi) {
+    app.innerHTML = window.UI.errorState("Chưa đọc được dữ liệu gia phả",
+      "<p>File <code>data/giapha.js</code> có thể đang bị sai cú pháp. Thường gặp:</p><ol>" +
+      "<li>Thiếu dấu phẩy <code>,</code> ở cuối một dòng người.</li>" +
+      "<li>Thiếu dấu ngoặc kép <code>\"</code> quanh tên hoặc ngày.</li>" +
+      "<li>Thiếu dấu ngoặc <code>}</code> hoặc <code>]</code>.</li></ol>" +
+      "<p>Trên GitHub, mở tab <b>History</b> của file để so với lần sửa trước.</p>");
+    return;
   }
 
-  function ngayGioAm(p) {
-    if (p.ngayMatAm) {
-      var a = String(p.ngayMatAm).split("/");
-      return { ngay: +a[0], thang: +a[1] };
-    }
-    if (p.ngayMat) {
-      var d = String(p.ngayMat).split("/");
-      if (d.length === 3) {
-        var am = AL.duongSangAm(+d[0], +d[1], +d[2]);
-        return { ngay: am.ngay, thang: am.thang };
-      }
-    }
-    return null;
-  }
+  var G = window.GP, UI = window.UI;
+  var D = G.D, TT = G.TT, NGUOI = G.NGUOI, byId = G.byId, esc = G.esc;
+  var HOANH_PHI = TT.hoanhPhi || "Uống nước nhớ nguồn";
+  var CAU_DOI = TT.cauDoi && TT.cauDoi.length === 2 ? TT.cauDoi
+    : ["Cây có cội mới nở cành xanh ngọn", "Nước có nguồn mới bể rộng sông sâu"];
+  var BAO_TRUOC = TT.soNgayBaoTruoc || 30;
+  var THANG_AM = ["", "Giêng", "Hai", "Ba", "Tư", "Năm", "Sáu", "Bảy", "Tám", "Chín", "Mười", "Mười Một", "Chạp"];
 
-  var homNay = new Date(); homNay.setHours(0, 0, 0, 0);
-  var amHomNay = AL.duongSangAm(homNay.getDate(), homNay.getMonth() + 1, homNay.getFullYear());
-
-  /** Lần tới của một ngày âm lịch (tính từ hôm nay) */
-  function lanToi(ngay, thang) {
-    for (var n = amHomNay.nam - 1; n <= amHomNay.nam + 1; n++) {
-      var d = AL.ngayGioTrongNam(ngay, thang, n);
-      if (d && d >= homNay) return d;
-    }
-    return null;
-  }
-
-  var dsGio = [];
-  NGUOI.forEach(function (p) {
-    var g = ngayGioAm(p);
-    if (!g) return;
-    var d = lanToi(g.ngay, g.thang);
-    if (d) dsGio.push({ loai: "nguoi", p: p, am: g, ngay: d, con: Math.round((d - homNay) / MS_NGAY) });
-  });
-  (D.suKien || []).forEach(function (s) {
-    var a = String(s.ngayAm || "").split("/");
-    if (a.length < 2) return;
-    var g = { ngay: +a[0], thang: +a[1] };
-    var d = lanToi(g.ngay, g.thang);
-    if (d) dsGio.push({ loai: "sukien", s: s, am: g, ngay: d, con: Math.round((d - homNay) / MS_NGAY) });
-  });
-  dsGio.sort(function (a, b) { return a.ngay - b.ngay; });
-
-  // ================= TIỆN ÍCH =================
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
-  function khongDau(s) {
-    return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "")
-      .replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
-  }
-  var THU = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
-  function fmtNgay(d) { return d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear(); }
-  function fmtAm(g) { return g.ngay + "/" + g.thang; }
-  function chuCai(p) { var w = p.ten.trim().split(/\s+/); return w[w.length - 1].charAt(0); }
-  function ongBa(p) { return p.gioiTinh === "nu" ? "bà" : "ông"; }
-  function ongBaHoa(p) { return p.gioiTinh === "nu" ? "Bà" : "Ông"; }
-  function link(p, cls) {
-    return '<a href="#/nguoi/' + esc(p.id) + '"' + (cls ? ' class="' + cls + '"' : "") + ">" + esc(p.ten) + "</a>";
-  }
-
-  function namSong(p) {
-    var s = p.namSinh || "?";
-    if (daMat(p)) return s + " – " + (namMat(p) || "?");
-    return p.namSinh ? "Sinh " + p.namSinh : "";
-  }
-
-  /** Mô tả ngắn để phân biệt người trùng tên */
-  function moTaNgan(p) {
-    var parts = [];
-    if (p.doi) parts.push("Đời " + p.doi);
-    if (p.chi) parts.push("Chi " + p.chi);
-    var cha = byId[p.cha], me = byId[p.me];
-    if (cha) parts.push((p.gioiTinh === "nu" ? "Con gái" : "Con") + " ông " + cha.ten);
-    else if (me) parts.push((p.gioiTinh === "nu" ? "Con gái" : "Con") + " bà " + me.ten);
-    else if (!huyetThong[p.id]) {
-      var vc = voChong(p)[0];
-      if (vc) parts.push((p.gioiTinh === "nu" ? "Vợ ông " : "Chồng bà ") + vc.ten);
-    }
-    var ns = namSong(p);
-    if (ns) parts.push(ns);
-    return parts.join(" · ");
-  }
-
-  function avatar(p) {
-    var cls = "avatar" + (p.gioiTinh === "nu" ? " nu" : "") + (daMat(p) ? " mat" : "");
-    var inner = p.anh ? '<img src="' + esc(p.anh) + '" alt="">' : esc(chuCai(p));
-    return '<span class="' + cls + '" aria-hidden="true">' + inner + "</span>";
-  }
-
-  function lichNho(d, am) {
-    return '<div class="lich"><div class="thang">Tháng ' + (d.getMonth() + 1) + '</div><div class="ngay">' +
-      d.getDate() + '</div><div class="am">Âm ' + fmtAm(am) + "</div></div>";
-  }
-  function conNgayText(n) {
-    if (n === 0) return '<span class="con-ngay gan">Hôm nay</span>';
-    if (n === 1) return '<span class="con-ngay gan">Ngày mai</span>';
-    return '<span class="con-ngay' + (n <= 7 ? " gan" : "") + '">Còn ' + n + " ngày</span>";
-  }
-  function tenGio(g) {
-    if (g.loai === "sukien") return "<strong>" + esc(g.s.ten) + "</strong>";
-    return "Giỗ " + ongBa(g.p) + " " + link(g.p, "ten");
-  }
+  function link(p) { return '<a href="#/nguoi/' + esc(p.id) + '">' + esc(p.ten) + "</a>"; }
+  function dsChi() { return G.uniq(NGUOI.map(function (p) { return p.chi; }).filter(Boolean)).sort(); }
+  function dsDoi() { return G.uniq(NGUOI.map(function (p) { return p.doi; }).filter(Boolean)).sort(function (a, b) { return a - b; }); }
+  function tenGio(g) { return g.loai === "sukien" ? "<strong>" + esc(g.s.ten) + "</strong>" : "Giỗ " + G.ongBa(g.p) + " " + link(g.p); }
   function moTaGio(g) {
-    if (g.loai === "sukien") return esc(g.s.ghiChu || "");
-    var s = moTaNgan(g.p);
-    var nm = namMat(g.p);
-    if (nm) {
-      var lan = g.ngay.getFullYear() - nm;
-      if (lan > 0) s += " · Giỗ lần thứ " + lan;
-    }
+    if (g.loai === "sukien") return esc(g.s.ghiChu || "Ngày chung của cả họ");
+    var s = UI.moTaNgan(g.p), nm = G.namMat(g.p);
+    if (nm && g.ngay.getFullYear() - nm > 0) s += ". Giỗ lần thứ " + (g.ngay.getFullYear() - nm);
     return esc(s);
   }
+  function eventItem(g) {
+    return '<li class="event">' + UI.toLich(g.ngay, g.am) +
+      '<div><div class="tieu-de">' + tenGio(g) + '</div><div class="chi-tiet">' +
+      G.THU[g.ngay.getDay()] + ", " + G.fmtNgay(g.ngay) + " (âm lịch " + G.fmtAm(g.am) + ")<br>" + moTaGio(g) + "</div></div>" +
+      UI.demNguoc(g.con) + "</li>";
+  }
+  function selectHtml(id, nhan, opts, chon) {
+    return '<div class="field"><label class="field-label" for="' + id + '">' + nhan + '</label><select class="select" id="' + id + '">' +
+      opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(chon || "") === String(o[0]) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") +
+      "</select></div>";
+  }
+  /** Người đứng đầu mỗi chi: người trong họ có chi X mà cha không thuộc chi X */
+  function dauChi() {
+    return dsChi().map(function (c) {
+      var dau = NGUOI.filter(function (p) {
+        var cha = byId[p.cha];
+        return G.huyetThong[p.id] && p.chi === c && (!cha || cha.chi !== c);
+      }).sort(function (a, b) { return (a.doi || 0) - (b.doi || 0); });
+      return { chi: c, dau: dau, so: NGUOI.filter(function (p) { return p.chi === c; }).length };
+    });
+  }
 
-  // ================= MENU =================
-  var coQuy = D.quyHo && ((D.quyHo.dongGop || []).length || (D.quyHo.khuyenHoc || []).length);
+  // ================= KHUNG: HEADER, MENU, FOOTER =================
   var MENU = [
-    ["", "🏠 Trang chủ"],
-    ["cay", "🌳 Cây gia phả"],
-    ["tim", "🔍 Tìm người"],
-    ["gio", "🕯 Ngày giỗ"],
-    ["xungho", "🤝 Cách xưng hô"],
-    ["tulieu", "📜 Tư liệu"]
+    ["", "Trang chủ", "nha", "Ngày giỗ sắp tới, nguồn cội dòng họ"],
+    ["cay", "Cây gia phả", "cay", "Xem các đời, các chi"],
+    ["tim", "Tìm người", "tim", "Gõ tên, không cần dấu"],
+    ["gio", "Ngày giỗ", "lich", "Lịch giỗ cả năm theo âm lịch"],
+    ["xungho", "Cách xưng hô", "xungho", "Người này là gì của mình?"],
+    ["tulieu", "Lịch sử họ", "sach", "Nguồn gốc, nhà thờ họ, tộc ước"]
   ];
-  if (coQuy) MENU.push(["quyho", "💰 Quỹ họ"]);
+  var coQuy = D.quyHo && ((D.quyHo.dongGop || []).length || (D.quyHo.khuyenHoc || []).length);
+  if (coQuy) MENU.push(["quyho", "Quỹ họ", "quy", "Đóng góp và khuyến học"]);
 
-  document.title = TT.tieuDe || "Gia phả";
-  document.getElementById("brand-title").textContent = TT.tieuDe || "Gia phả";
-  document.getElementById("today-line").textContent =
-    THU[homNay.getDay()] + ", " + fmtNgay(homNay) + " · Âm lịch " + amHomNay.ngay + "/" + amHomNay.thang +
-    (amHomNay.nhuan ? " (nhuận)" : "") + " năm " + AL.canChiNam(amHomNay.nam);
-  document.getElementById("nav").innerHTML = MENU.map(function (m) {
-    return '<a href="#/' + m[0] + '" data-r="' + m[0] + '">' + m[1] + "</a>";
+  document.getElementById("brand").innerHTML = matTrongDong(1) + '<span class="brand-ten">' + esc(TT.tieuDe || "Gia phả") + "</span>";
+  document.getElementById("masthead-ngay").innerHTML =
+    '<span class="dai">' + G.THU[G.homNay.getDay()] + ", </span><b>" + G.fmtNgay(G.homNay) + "</b><br>Âm lịch <b>" +
+    G.amHomNay.ngay + "/" + G.amHomNay.thang + (G.amHomNay.nhuan ? " nhuận" : "") + "</b><span class=\"dai\"> năm " + G.AL.canChiNam(G.amHomNay.nam) + "</span>";
+  document.getElementById("nav-list").innerHTML = MENU.map(function (m) {
+    return '<li><a href="#/' + m[0] + '" data-r="' + m[0] + '">' + icon(m[2]) + m[1] + "</a></li>";
   }).join("");
-  document.getElementById("footer").innerHTML =
-    esc(TT.tieuDe || "Gia phả") + (TT.queQuan ? " · " + esc(TT.queQuan) : "") +
-    "<br>Thông tin cần bổ sung hoặc sửa, xin báo cho trưởng chi.";
+  var CHINH = 4; // 4 mục đầu nằm ở thanh đáy, còn lại trong "Thêm"
+  document.getElementById("bottom-nav").innerHTML = MENU.slice(0, CHINH).map(function (m) {
+    return '<a href="#/' + m[0] + '" data-r="' + m[0] + '">' + icon(m[2]) + "<span>" + m[1] + "</span></a>";
+  }).join("") + '<button type="button" id="nut-them" aria-haspopup="dialog">' + icon("them") + "<span>Thêm</span></button>";
+  var sheet = document.getElementById("sheet-them");
+  sheet.querySelector(".sheet-links").innerHTML = MENU.slice(CHINH).map(function (m) {
+    return '<li><a href="#/' + m[0] + '" data-r="' + m[0] + '">' + icon(m[2]) + "<span>" + m[1] + '<span class="mo-ta">' + m[3] + "</span></span></a></li>";
+  }).join("");
+  UI.ganSheet(sheet);
+  document.getElementById("nut-them").addEventListener("click", function () { UI.moSheet(sheet); });
+  document.getElementById("footer").innerHTML = matTrongDong(1) +
+    "<p><b>" + esc(TT.tieuDe || "Gia phả") + "</b></p>" + (TT.queQuan ? "<p>" + esc(TT.queQuan) + "</p>" : "") +
+    "<p>Thông tin cần bổ sung hoặc sửa, xin báo cho trưởng chi.</p>";
 
   // ================= TRANG CHỦ =================
   function trangChu() {
-    var gioHomNay = dsGio.filter(function (g) { return g.con === 0; });
-    var sap = dsGio.filter(function (g) { return g.con > 0 && g.con <= (TT.soNgayBaoTruoc || 30); });
-    var soDoi = 0, chi = {};
-    NGUOI.forEach(function (p) { if (p.doi > soDoi) soDoi = p.doi; if (p.chi) chi[p.chi] = 1; });
-
+    var gioHomNay = G.dsGio.filter(function (g) { return g.con === 0; });
+    var sap = G.dsGio.filter(function (g) { return g.con > 0 && g.con <= BAO_TRUOC; });
+    var soDoi = dsDoi().length, chi = dauChi();
+    function veDoi(cau) {
+      return '<p class="cau-doi"><span class="sr-only">' + esc(cau) + "</span>" +
+        cau.split(/\s+/).map(function (w) { return '<span aria-hidden="true">' + esc(w) + "</span>"; }).join("") + "</p>";
+    }
     var h = "";
-    if (TT.duLieuMau) h += '<div class="notice">⚠️ Đây là <b>dữ liệu mẫu</b> để xem thử. Hãy thay bằng thông tin thật trong file <code>data/giapha.js</code>.</div>';
+    if (TT.duLieuMau) h += '<div class="notice">' + icon("canhbao") + "<span>Đây là <b>dữ liệu mẫu</b> để xem thử. Thay bằng thông tin thật trong file <code>data/giapha.js</code>.</span></div>";
 
-    h += '<section class="hero"><h1>' + esc(TT.tieuDe || "Gia phả") + "</h1>";
-    if (TT.queQuan) h += '<p class="que">Quê gốc: ' + esc(TT.queQuan) + "</p>";
-    h += '<form class="hero-search" id="f-tim" role="search">' +
-      '<input type="search" id="q-home" placeholder="Gõ tên người cần tìm, ví dụ: nguyen van an" aria-label="Tìm người" autocomplete="off">' +
-      '<button class="btn" type="submit">🔍 Tìm</button></form></section>';
+    h += '<section class="hero" aria-labelledby="ten-ho">' + matTrongDong(3, "hero-van") +
+      '<div class="hero-grid">' + veDoi(CAU_DOI[1]) +
+      '<div class="hero-chinh"><p class="hoanh-phi">' + esc(HOANH_PHI) + "</p>" +
+      '<span class="tien-to">Gia phả</span><h1 id="ten-ho">' + esc(TT.tenHo || TT.tieuDe || "Dòng họ") + "</h1>" +
+      '<p class="cau-doi-ngang"><span>' + esc(CAU_DOI[0]) + "</span><span>" + esc(CAU_DOI[1]) + "</span></p>" +
+      (TT.queQuan ? '<p class="que">Quê gốc: ' + esc(TT.queQuan) + "</p>" : "") +
+      '<div class="hero-search"><form id="f-tim" role="search">' +
+      '<div class="field" style="flex:1"><label class="field-label" for="q-home">Tìm người trong họ</label>' +
+      '<div style="display:flex;gap:var(--sp-2)"><div class="search-box" style="flex:1">' + icon("tim") +
+      '<input class="input input-lon" type="search" id="q-home" name="q" placeholder="Ví dụ: nguyen van an…" autocomplete="off" spellcheck="false"></div>' +
+      '<button class="btn" type="submit" style="min-height:3.5rem">Tìm</button></div></div></form></div>' +
+      '<div class="hero-loi-tat"><a class="btn btn-nhe" href="#/cay">' + icon("cay") + "Xem cây gia phả</a>" +
+      '<a class="btn btn-nhe" href="#/xungho">' + icon("xungho") + "Cách xưng hô</a></div>" +
+      "</div>" + veDoi(CAU_DOI[0]) + "</div></section>";
 
     if (gioHomNay.length) {
-      h += '<section class="gio-homnay" aria-live="polite"><h2>🕯 Hôm nay là ngày giỗ</h2><ul>' +
+      h += '<section class="gio-homnay" aria-live="polite"><h2>' + icon("lich") + "Hôm nay là ngày giỗ</h2><ul>" +
         gioHomNay.map(function (g) {
-          return "<li>" + tenGio(g) + ' <span class="small">(' + moTaGio(g) + ")</span></li>";
+          return "<li>" + (g.loai === "sukien" ? "<b>" + esc(g.s.ten) + "</b>" : "Giỗ " + G.ongBa(g.p) + " " + link(g.p)) +
+            '<span class="chi-tiet">' + moTaGio(g) + "</span></li>";
         }).join("") + "</ul></section>";
     }
 
-    h += "<h2>Ngày giỗ sắp tới <span class=\"muted small\">(" + (TT.soNgayBaoTruoc || 30) + " ngày tới)</span></h2>";
-    if (sap.length) {
-      h += '<div class="card"><ul class="gio-list">' + sap.map(gioItem).join("") + "</ul></div>";
-    } else {
-      h += '<div class="card muted">Không có ngày giỗ nào trong ' + (TT.soNgayBaoTruoc || 30) + ' ngày tới. <a href="#/gio">Xem cả năm</a></div>';
+    h += '<div class="home-grid"><section aria-labelledby="h-sap"><div class="section-head"><h2 id="h-sap">Ngày giỗ sắp tới</h2>' +
+      '<a href="#/gio">Xem cả năm</a></div>';
+    h += sap.length ? '<ul class="event-list">' + sap.map(eventItem).join("") + "</ul>"
+      : '<p class="muted">Không có ngày giỗ nào trong ' + BAO_TRUOC + " ngày tới.</p>";
+    h += "</section>";
+
+    var ls = (D.tuLieu && D.tuLieu.lichSu) || [];
+    h += '<section class="nguon-coi" aria-labelledby="h-nc"><div class="section-head"><h2 id="h-nc">Nguồn cội</h2></div>' +
+      (ls[0] ? "<p>" + esc(ls[0]) + "</p>" : "") +
+      '<p class="tong-ket">Gia phả hiện ghi ' + NGUOI.length + " người, qua " + soDoi + " đời" + (chi.length ? ", chia làm " + chi.length + " chi" : "") + ".</p>" +
+      '<a href="#/tulieu">Đọc lịch sử dòng họ</a></section></div>';
+
+    if (chi.length) {
+      h += '<div class="hoa-van-ke">' + matTrongDong(1) + "</div>";
+      h += '<section aria-labelledby="h-chi"><div class="section-head"><h2 id="h-chi">Các chi trong họ</h2><p>Bấm vào một chi để xem trên cây gia phả.</p></div><ul class="cac-chi">' +
+        chi.map(function (c) {
+          var d = c.dau[0];
+          return '<li><a href="#/cay?chi=' + encodeURIComponent(c.chi) + '" data-chi="' + esc(c.chi) + '"><span class="so-chi">' + esc(c.chi) + '</span><span class="noi-dung"><span class="ten">Chi ' + esc(c.chi) +
+            (d ? ", cụ " + esc(d.ten) + " đứng đầu" : "") + '</span><span class="mo-ta">' + c.so + " người trong gia phả" + (d && d.doi ? ", bắt đầu từ đời " + d.doi : "") + "</span></span>" + icon("phai") + "</a></li>";
+        }).join("") + "</ul></section>";
     }
-
-    h += '<h2>Xem nhanh</h2><div class="quick">' +
-      '<a href="#/cay"><span class="ico">🌳</span><strong>Cây gia phả</strong><span class="mo">Xem các đời, các chi</span></a>' +
-      '<a href="#/tim"><span class="ico">🔍</span><strong>Tìm người</strong><span class="mo">Gõ tên, không cần dấu</span></a>' +
-      '<a href="#/xungho"><span class="ico">🤝</span><strong>Cách xưng hô</strong><span class="mo">Người này là gì của mình?</span></a>' +
-      '<a href="#/gio"><span class="ico">🕯</span><strong>Ngày giỗ cả năm</strong><span class="mo">Âm lịch và dương lịch</span></a>' +
-      "</div>";
-
-    h += '<h2>Dòng họ</h2><div class="card stats">' +
-      '<div class="stat"><b>' + NGUOI.length + "</b><span>người</span></div>" +
-      '<div class="stat"><b>' + soDoi + "</b><span>đời</span></div>" +
-      '<div class="stat"><b>' + (Object.keys(chi).length || 1) + "</b><span>chi</span></div></div>";
-    if (TT.loiNgo) h += '<p class="loi-ngo">“' + esc(TT.loiNgo) + "”</p>";
+    if (TT.loiNgo) h += '<div class="hoa-van-ke">' + matTrongDong(1) + '</div><p class="loi-ngo">“' + esc(TT.loiNgo) + "”</p>";
 
     app.innerHTML = h;
     document.getElementById("f-tim").addEventListener("submit", function (e) {
@@ -240,538 +157,280 @@
     });
   }
 
-  function gioItem(g) {
-    return '<li class="gio-item">' + lichNho(g.ngay, g.am) +
-      "<div><div class=\"ten\">" + tenGio(g) + '</div><div class="small muted">' +
-      THU[g.ngay.getDay()] + " " + fmtNgay(g.ngay) + (moTaGio(g) ? " · " + moTaGio(g) : "") + "</div></div>" +
-      conNgayText(g.con) + "</li>";
-  }
-
   // ================= TÌM NGƯỜI =================
+  var MOI_TRANG = 30;
   function timNguoi(query) {
-    var q = query.q || "";
-    var dsChi = uniq(NGUOI.map(function (p) { return p.chi; }).filter(Boolean)).sort();
-    var dsDoi = uniq(NGUOI.map(function (p) { return p.doi; }).filter(Boolean)).sort(function (a, b) { return a - b; });
-
-    var h = "<h1>Tìm người</h1>" +
-      '<input type="search" id="q" value="' + esc(q) + '" placeholder="Gõ tên, tên húy hoặc tên thường gọi (không cần dấu)" aria-label="Tên cần tìm" autocomplete="off" autofocus>' +
-      '<div class="filters">' +
-      '<label>Đời <select id="f-doi"><option value="">Tất cả</option>' +
-      dsDoi.map(function (d) { return '<option value="' + d + '"' + (String(query.doi) === String(d) ? " selected" : "") + ">Đời " + d + "</option>"; }).join("") +
-      "</select></label>" +
-      '<label>Chi <select id="f-chi"><option value="">Tất cả</option>' +
-      dsChi.map(function (c) { return '<option value="' + esc(c) + '"' + (query.chi === c ? " selected" : "") + ">Chi " + esc(c) + "</option>"; }).join("") +
-      "</select></label>" +
-      '<label>Giới tính <select id="f-gt"><option value="">Tất cả</option><option value="nam">Nam</option><option value="nu">Nữ</option></select></label>' +
-      '<label>Tình trạng <select id="f-tt"><option value="">Tất cả</option><option value="song">Còn sống</option><option value="mat">Đã mất</option></select></label>' +
-      "</div>" +
-      '<div class="result-count" id="count" aria-live="polite"></div><ul class="person-list" id="kq"></ul>';
-    app.innerHTML = h;
-
-    var ids = ["q", "f-doi", "f-chi", "f-gt", "f-tt"];
-    ids.forEach(function (id) {
-      document.getElementById(id).addEventListener(id === "q" ? "input" : "change", chay);
+    var doiOpts = [["", "Tất cả các đời"]].concat(dsDoi().map(function (d) { return [d, "Đời " + d]; }));
+    var chiOpts = [["", "Tất cả"]].concat(dsChi().map(function (c) { return [c, "Chi " + c]; }));
+    app.innerHTML = '<div class="page-head"><h1>Tìm người</h1><p>Gõ tên, tên húy hoặc tên thường gọi. Không cần gõ dấu.</p></div>' +
+      '<div class="field"><label class="field-label" for="q">Tên người cần tìm</label><div class="search-box">' + icon("tim") +
+      '<input class="input input-lon" type="search" id="q" name="q" value="' + esc(query.q || "") + '" placeholder="Ví dụ: nguyen van an…" autocomplete="off" spellcheck="false"></div></div>' +
+      '<div class="filters">' + selectHtml("f-doi", "Đời", doiOpts, query.doi) + selectHtml("f-chi", "Chi", chiOpts, query.chi) +
+      selectHtml("f-gt", "Giới tính", [["", "Tất cả"], ["nam", "Nam"], ["nu", "Nữ"]], query.gt) +
+      selectHtml("f-tt", "Tình trạng", [["", "Tất cả"], ["song", "Còn sống"], ["mat", "Đã mất"]], query.tt) + "</div>" +
+      '<p class="result-count" id="count" aria-live="polite"></p><div id="kq"></div>';
+    var trang = Math.max(1, +query.trang || 1);
+    ["q", "f-doi", "f-chi", "f-gt", "f-tt"].forEach(function (id) {
+      document.getElementById(id).addEventListener(id === "q" ? "input" : "change", function () { trang = 1; chay(); });
     });
+    if (!query.q) document.getElementById("q").focus({ preventScroll: true });
     chay();
 
     function chay() {
-      var qv = khongDau(document.getElementById("q").value);
+      var qRaw = document.getElementById("q").value.trim(), qv = G.khongDau(qRaw);
       var tu = qv ? qv.split(/\s+/) : [];
-      var doi = document.getElementById("f-doi").value;
-      var chi = document.getElementById("f-chi").value;
-      var gt = document.getElementById("f-gt").value;
-      var tt = document.getElementById("f-tt").value;
-
+      var f = { doi: val("f-doi"), chi: val("f-chi"), gt: val("f-gt"), tt: val("f-tt") };
       var kq = NGUOI.filter(function (p) {
-        if (doi && String(p.doi) !== doi) return false;
-        if (chi && p.chi !== chi) return false;
-        if (gt && (p.gioiTinh || "nam") !== gt) return false;
-        if (tt === "song" && daMat(p)) return false;
-        if (tt === "mat" && !daMat(p)) return false;
-        return khop(p, tu);
+        if (f.doi && String(p.doi) !== f.doi) return false;
+        if (f.chi && p.chi !== f.chi) return false;
+        if (f.gt && (p.gioiTinh || "nam") !== f.gt) return false;
+        if (f.tt === "song" && G.daMat(p)) return false;
+        if (f.tt === "mat" && !G.daMat(p)) return false;
+        return G.khop(p, tu);
       });
-      if (qv) {
-        kq.sort(function (a, b) {
-          var ea = khongDau(a.ten) === qv ? 0 : 1, eb = khongDau(b.ten) === qv ? 0 : 1;
-          return ea - eb || (a.doi || 0) - (b.doi || 0);
-        });
-      } else {
-        kq.sort(function (a, b) { return (a.doi || 0) - (b.doi || 0); });
-      }
-      document.getElementById("count").textContent = "Tìm thấy " + kq.length + " người" +
-        (kq.length > 1 && qv && kq.filter(function (p) { return khongDau(p.ten) === qv; }).length > 1
-          ? " — có nhiều người trùng tên, xem dòng mô tả để phân biệt." : "");
-      document.getElementById("kq").innerHTML = kq.slice(0, 200).map(function (p) {
-        return '<li><a class="person-row" href="#/nguoi/' + esc(p.id) + '">' + avatar(p) +
-          '<span><span class="ten">' + toSang(p.ten, tu) + "</span>" +
-          (p.tenKhac ? ' <span class="small muted">(' + toSang(p.tenKhac, tu) + ")</span>" : "") +
-          '<br><span class="mo">' + esc(moTaNgan(p)) + "</span></span></a></li>";
-      }).join("");
-      var url = "#/tim" + (qv ? "?q=" + encodeURIComponent(document.getElementById("q").value.trim()) : "");
-      history.replaceState(null, "", url);
+      kq.sort(function (a, b) {
+        var ea = qv && G.khongDau(a.ten) === qv ? 0 : 1, eb = qv && G.khongDau(b.ten) === qv ? 0 : 1;
+        return ea - eb || (a.doi || 0) - (b.doi || 0);
+      });
+      var trung = qv && kq.filter(function (p) { return G.khongDau(p.ten) === qv; }).length > 1;
+      document.getElementById("count").textContent = kq.length ? "Tìm thấy " + kq.length + " người." + (trung ? " Có người trùng tên, xem dòng mô tả để phân biệt." : "") : "";
+      var soTrang = Math.ceil(kq.length / MOI_TRANG);
+      if (trang > soTrang) trang = Math.max(1, soTrang);
+      var params = [];
+      if (qRaw) params.push("q=" + encodeURIComponent(qRaw));
+      Object.keys(f).forEach(function (k) { if (f[k]) params.push(k + "=" + encodeURIComponent(f[k])); });
+      function taoLink(n) { return "#/tim?" + params.concat(n > 1 ? ["trang=" + n] : []).join("&"); }
+      document.getElementById("kq").innerHTML = kq.length
+        ? '<ul class="member-list">' + kq.slice((trang - 1) * MOI_TRANG, trang * MOI_TRANG).map(function (p) { return UI.memberRow(p, tu); }).join("") + "</ul>" + UI.pagination(trang, soTrang, taoLink)
+        : UI.emptyState("Không tìm thấy ai", "Thử gõ ít chữ hơn (ví dụ chỉ gõ tên), hoặc chọn lại “Tất cả” ở các ô lọc.",
+          '<button type="button" class="btn btn-phu" id="xoa-loc">Xóa bộ lọc</button>');
+      var xoa = document.getElementById("xoa-loc");
+      if (xoa) xoa.addEventListener("click", function () { location.hash = "#/tim"; });
+      history.replaceState(null, "", taoLink(trang).replace(/\?$/, ""));
     }
+    function val(id) { return document.getElementById(id).value; }
   }
-
-  /** Tô sáng chữ khớp (so sánh không dấu) */
-  function toSang(text, tu) {
-    if (!tu.length) return esc(text);
-    var nd = khongDau(text);
-    var mark = new Array(text.length).fill(false);
-    // khongDau giữ nguyên độ dài với chữ tiếng Việt sau khi normalize lại (NFC)
-    if (nd.length !== text.length) return esc(text);
-    tu.forEach(function (t) {
-      var i = nd.indexOf(t);
-      while (i !== -1) {
-        if (i === 0 || /[\s:,.()]/.test(nd[i - 1])) for (var k = i; k < i + t.length; k++) mark[k] = true;
-        i = nd.indexOf(t, i + 1);
-      }
-    });
-    var out = "", on = false;
-    for (var i = 0; i < text.length; i++) {
-      if (mark[i] && !on) { out += "<mark>"; on = true; }
-      if (!mark[i] && on) { out += "</mark>"; on = false; }
-      out += esc(text[i]);
-    }
-    return out + (on ? "</mark>" : "");
-  }
-
-  /** Mỗi chữ gõ vào phải khớp với đầu một chữ trong tên (không dấu) */
-  function khop(p, tu) {
-    if (!tu.length) return true;
-    var chu = khongDau(p.ten + " " + (p.tenKhac || "")).split(/[\s:,.()]+/);
-    return tu.every(function (t) {
-      return chu.some(function (w) { return w.indexOf(t) === 0; });
-    });
-  }
-
-  function uniq(a) { return a.filter(function (v, i) { return a.indexOf(v) === i; }); }
 
   // ================= CÂY GIA PHẢ =================
+  var cayHienTai = null;
   function cayGiaPha(param, query) {
-    var dsChi = uniq(NGUOI.map(function (p) { return p.chi; }).filter(Boolean)).sort();
-    var chiChon = query.chi || "";
-    var maxDoi = 0;
-    NGUOI.forEach(function (p) { if (p.doi > maxDoi) maxDoi = p.doi; });
+    var S = window.CayGiaPha.trangThai;
+    var dsDs = query.xem === "ds";
+    var chiChon = query.chi !== undefined ? query.chi : (S.chi || "");
+    var maxDoi = Math.max.apply(null, dsDoi().concat([1]));
+    var chiOpts = [["", "Tất cả"]].concat(dsChi().map(function (c) { return [c, "Chi " + c]; }));
+    var doiOpts = [["", "Chọn…"]].concat(G.range(1, maxDoi).map(function (d) { return [d, "Đời " + d]; }));
+    app.innerHTML = '<div class="page-head"><h1>Cây gia phả</h1><p>' +
+      (dsDs ? "Bấm vào tên để xem thông tin, bấm vào dòng để mở hoặc thu gọn con cháu."
+        : "Bấm vào một người để xem thông tin. Nút tròn dưới mỗi ô để mở hoặc thu gọn con cháu.") + "</p></div>" +
+      '<div class="tree-toolbar"><div class="tim-trong-cay" id="tim-cay"></div>' +
+      selectHtml("t-chi", "Chi", chiOpts, chiChon) + selectHtml("t-doi", "Mở đến đời", doiOpts, "") +
+      '<div class="segmented" role="tablist" aria-label="Cách xem">' +
+      '<a role="tab" href="#/cay' + (chiChon ? "?chi=" + encodeURIComponent(chiChon) : "") + '" aria-selected="' + !dsDs + '">' + icon("sodo") + "Sơ đồ</a>" +
+      '<a role="tab" href="#/cay?xem=ds' + (chiChon ? "&chi=" + encodeURIComponent(chiChon) : "") + '" aria-selected="' + dsDs + '">' + icon("danhsach") + "Danh sách</a></div></div>" +
+      '<div id="tree-area"></div>';
 
-    var h = "<h1>Cây gia phả</h1>" +
-      '<p class="muted small">Bấm nút <b>+</b> để xem con cháu, bấm vào tên để xem thông tin chi tiết.</p>' +
-      '<div class="tree-tools">' +
-      '<select id="t-chi" aria-label="Chọn chi"><option value="">Tất cả các chi</option>' +
-      dsChi.map(function (c) { return '<option value="' + esc(c) + '"' + (c === chiChon ? " selected" : "") + ">Chi " + esc(c) + "</option>"; }).join("") +
-      "</select>" +
-      '<select id="t-doi" aria-label="Mở đến đời"><option value="">Mở đến đời…</option>' +
-      range(1, maxDoi).map(function (d) { return '<option value="' + d + '">Mở đến đời ' + d + "</option>"; }).join("") +
-      "</select>" +
-      '<button class="btn phu" id="t-mo">Mở hết</button><button class="btn phu" id="t-dong">Thu gọn</button>' +
-      "</div>" +
-      '<div class="tree" id="tree"><ul>' + thuyTo.map(function (p) { return nutCay(p, chiChon, 3); }).join("") + "</ul></div>";
+    var area = document.getElementById("tree-area");
+    var tuyChon = {
+      chi: chiChon, focusId: param && byId[param] ? param : null, giuKhung: !!S.view,
+      onChi: function (c) { document.getElementById("t-chi").value = c; }
+    };
+    if (cayHienTai && cayHienTai.huy) cayHienTai.huy();
+    cayHienTai = dsDs ? window.CayGiaPha.veDanhSach(area, tuyChon) : window.CayGiaPha.ve(area, tuyChon);
 
-    var conLai = NGUOI.filter(function (p) {
-      return !huyetThong[p.id] && !voChong(p).some(function (v) { return huyetThong[v.id]; });
+    UI.picker(document.getElementById("tim-cay"), "Tìm trong cây", null, function (p) {
+      if (!p) return;
+      if (dsDs) location.hash = "#/cay/" + p.id + "?xem=ds";
+      else cayHienTai.timVaDen(p.id);
     });
-    if (conLai.length) {
-      h += '<h2>Chưa xếp được vào cây</h2><p class="muted small">Những người này chưa có cha/mẹ hoặc vợ/chồng trong cây. Kiểm tra lại trường <code>cha</code>, <code>me</code>, <code>voChong</code>.</p><div class="chips">' +
-        conLai.map(function (p) { return '<a class="chip" href="#/nguoi/' + esc(p.id) + '">' + esc(p.ten) + "</a>"; }).join("") + "</div>";
-    }
-    app.innerHTML = h;
-
     document.getElementById("t-chi").addEventListener("change", function () {
-      location.hash = "#/cay" + (this.value ? "?chi=" + encodeURIComponent(this.value) : "");
+      var c = this.value;
+      var q = [];
+      if (dsDs) q.push("xem=ds");
+      if (c) q.push("chi=" + encodeURIComponent(c));
+      history.replaceState(null, "", "#/cay" + (q.length ? "?" + q.join("&") : ""));
+      if (dsDs) { S.chi = c; cayHienTai = window.CayGiaPha.veDanhSach(area, { chi: c }); }
+      else cayHienTai.datChi(c);
     });
     document.getElementById("t-doi").addEventListener("change", function () {
-      var n = +this.value;
-      if (!n) return;
-      app.querySelectorAll(".tree details").forEach(function (d) { d.open = +d.dataset.doi < n; });
-    });
-    document.getElementById("t-mo").addEventListener("click", function () {
-      app.querySelectorAll(".tree details").forEach(function (d) { d.open = true; });
-    });
-    document.getElementById("t-dong").addEventListener("click", function () {
-      app.querySelectorAll(".tree details").forEach(function (d) { d.open = false; });
-    });
-    // Không cho bấm vào tên làm đóng/mở nhánh
-    app.querySelectorAll(".tree summary a").forEach(function (a) {
-      a.addEventListener("click", function (e) { e.stopPropagation(); });
+      if (+this.value) cayHienTai.moDenDoi(+this.value);
+      this.value = "";
     });
 
-    if (param && byId[param]) {
-      var el = document.getElementById("n-" + param);
-      if (el) {
-        var d = el.closest("details") || el.parentElement;
-        // mở các nhánh cha
-        var cur = el.parentElement;
-        while (cur && cur !== app) {
-          if (cur.tagName === "DETAILS") cur.open = true;
-          cur = cur.parentElement;
-        }
-        el.classList.add("hl");
-        setTimeout(function () { el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 50);
-      }
+    var conLai = NGUOI.filter(function (p) {
+      return !G.huyetThong[p.id] && !G.voChong(p).some(function (v) { return G.huyetThong[v.id]; });
+    });
+    if (conLai.length) {
+      var div = document.createElement("section");
+      div.className = "chua-xep";
+      div.innerHTML = "<h2>Chưa xếp được vào cây</h2><p class=\"muted\">Những người này chưa có cha, mẹ hoặc vợ, chồng trong cây. Kiểm tra lại các trường <code>cha</code>, <code>me</code>, <code>voChong</code> trong dữ liệu.</p>" +
+        '<ul class="member-list">' + conLai.map(function (p) { return UI.memberRow(p, [], true); }).join("") + "</ul>";
+      app.appendChild(div);
     }
   }
 
-  function range(a, b) { var r = []; for (var i = a; i <= b; i++) r.push(i); return r; }
-
-  function coChi(p, chi) {
-    if (p.chi === chi) return true;
-    if (p.chi) return false;
-    return con(p).some(function (c) { return coChi(c, chi); });
-  }
-
-  function nutCay(p, chiChon, moDenDoi) {
-    var cs = con(p);
-    if (chiChon) cs = cs.filter(function (c) { return coChi(c, chiChon); });
-    var vc = voChong(p);
-    var card = '<span class="node ' + (p.gioiTinh === "nu" ? "nu" : "nam") + (daMat(p) ? " mat" : "") + '" id="n-' + esc(p.id) + '">' +
-      (cs.length ? '<span class="toggle" aria-hidden="true"></span>' : '<span class="toggle leaf" aria-hidden="true"></span>') +
-      "<span>" + link(p, "ten") + ' <span class="badge' + (daMat(p) ? " mat" : "") + '">Đời ' + (p.doi || "?") + "</span>" +
-      (namSong(p) ? ' <span class="small muted">' + esc(namSong(p)) + "</span>" : "") +
-      (vc.length ? '<br><span class="vc">' + (p.gioiTinh === "nu" ? "Chồng: " : "Vợ: ") +
-        vc.map(function (v) { return link(v); }).join(", ") + "</span>" : "") +
-      (cs.length ? ' <span class="so-con">· ' + cs.length + " con</span>" : "") +
-      "</span></span>";
-    if (!cs.length) return "<li>" + card + "</li>";
-    return '<li><details data-doi="' + (p.doi || 0) + '"' + ((p.doi || 0) < moDenDoi ? " open" : "") + "><summary>" + card +
-      "</summary><ul>" + cs.map(function (c) { return nutCay(c, chiChon, moDenDoi); }).join("") + "</ul></details></li>";
-  }
-
-  // ================= TRANG CÁ NHÂN =================
+  // ================= HỒ SƠ THÀNH VIÊN =================
   function trangNguoi(id) {
     var p = byId[id];
-    if (!p) { app.innerHTML = '<h1>Không tìm thấy</h1><p><a href="#/tim">Quay lại tìm kiếm</a></p>'; return; }
-    var cha = byId[p.cha], me = byId[p.me];
-    var vc = voChong(p);
-    var cs = con(p);
-    var anhEm = [];
-    if (cha || me) {
-      anhEm = NGUOI.filter(function (x) {
-        return x.id !== p.id && ((p.cha && x.cha === p.cha) || (p.me && x.me === p.me));
-      }).sort(soSanhThuTu);
-    }
+    if (!p) { trang404(); return; }
+    var cha = byId[p.cha], me = byId[p.me], vc = G.voChong(p), cs = G.con(p);
+    var anhEm = (cha || me) ? NGUOI.filter(function (x) {
+      return x.id !== p.id && ((p.cha && x.cha === p.cha) || (p.me && x.me === p.me));
+    }).sort(G.soSanhThuTu) : [];
+    var laDauRe = !G.huyetThong[p.id] && vc.some(function (v) { return G.huyetThong[v.id]; });
+    document.title = p.ten + " — " + (TT.tieuDe || "Gia phả");
 
-    var h = '<div class="card"><div class="profile-head">' + avatar(p) + "<div>" +
-      "<h1>" + esc(p.ten) + "</h1>" +
-      (p.tenKhac ? '<div class="muted">' + esc(p.tenKhac) + "</div>" : "") +
-      '<div style="margin-top:6px">' +
-      (p.doi ? '<span class="badge">Đời ' + p.doi + "</span> " : "") +
-      (p.chi ? '<span class="badge">Chi ' + esc(p.chi) + "</span> " : "") +
-      (!huyetThong[p.id] && vc.some(function (v) { return huyetThong[v.id]; })
-        ? '<span class="badge">' + (p.gioiTinh === "nu" ? "Con dâu trong họ" : "Con rể trong họ") + "</span> " : "") +
-      (daMat(p) ? '<span class="badge mat">Đã mất</span>' : "") +
-      "</div></div></div>";
+    var h = UI.breadcrumb([["Trang chủ", "#/"], ["Tìm người", "#/tim"], [p.ten]]);
+    h += '<header class="profile-head">' + UI.avatar(p, true) + "<div><h1>" + esc(p.ten) + "</h1>" +
+      (p.tenKhac ? '<p class="ten-khac">' + esc(p.tenKhac) + "</p>" : "") +
+      '<div class="tags">' + (p.doi ? '<span class="tag">Đời ' + p.doi + "</span>" : "") + (p.chi ? UI.tagChi(p.chi) : "") +
+      (laDauRe ? '<span class="tag">' + (p.gioiTinh === "nu" ? "Con dâu trong họ" : "Con rể trong họ") + "</span>" : "") +
+      (G.daMat(p) ? '<span class="tag tag-mat">Đã mất</span>' : "") + "</div>" +
+      '<div class="btn-row"><a class="btn" href="#/cay/' + esc(p.id) + '">' + icon("cay") + "Xem trên cây</a>" +
+      '<a class="btn btn-phu" href="#/xungho?a=' + esc(p.id) + '">' + icon("xungho") + "Người này là gì của tôi?</a></div></div></header>";
 
-    h += '<div class="btn-row"><a class="btn" href="#/cay/' + esc(p.id) + '">🌳 Xem trên cây</a>' +
-      '<a class="btn phu" href="#/xungho?a=' + esc(p.id) + '">🤝 Người này là gì của tôi?</a></div></div>';
-
-    // Thông tin
-    var rows = [];
-    rows.push(["Giới tính", p.gioiTinh === "nu" ? "Nữ" : "Nam"]);
-    if (p.namSinh) rows.push(["Năm sinh", esc(p.namSinh) + " (" + AL.canChiNam(+p.namSinh) + ")"]);
-    if (daMat(p)) {
-      var mt = "";
-      if (p.ngayMat) mt = esc(p.ngayMat) + " (dương lịch)";
-      else if (namMat(p)) mt = "Năm " + namMat(p);
-      else mt = "Không rõ";
-      rows.push(["Ngày mất", mt]);
-      var g = ngayGioAm(p);
-      if (g) {
-        var lt = lanToi(g.ngay, g.thang);
-        rows.push(["Ngày giỗ hằng năm", "<b>Ngày " + g.ngay + " tháng " + g.thang + " âm lịch</b>" +
-          (lt ? '<br><span class="small muted">Lần tới: ' + THU[lt.getDay()] + " " + fmtNgay(lt) +
-            " (" + (Math.round((lt - homNay) / MS_NGAY) === 0 ? "hôm nay" : "còn " + Math.round((lt - homNay) / MS_NGAY) + " ngày") + ")</span>" : "")]);
+    var rows = [["Giới tính", p.gioiTinh === "nu" ? "Nữ" : "Nam"]];
+    if (p.namSinh) rows.push(["Năm sinh", esc(p.namSinh) + ' <span class="phu">Năm ' + G.AL.canChiNam(+p.namSinh) + "</span>"]);
+    if (G.daMat(p)) {
+      rows.push(["Ngày mất", p.ngayMat ? esc(p.ngayMat) + ' <span class="phu">Dương lịch</span>' : G.namMat(p) ? "Năm " + G.namMat(p) : "Không rõ"]);
+      var gio = G.ngayGioAm(p);
+      if (gio) {
+        var lt = G.lanToi(gio.ngay, gio.thang), con = lt ? Math.round((lt - G.homNay) / G.MS_NGAY) : null;
+        rows.push(["Ngày giỗ", "<b>Ngày " + gio.ngay + " tháng " + gio.thang + " âm lịch</b>" +
+          (lt ? '<span class="phu">Lần tới: ' + G.THU[lt.getDay()] + ", " + G.fmtNgay(lt) + (con === 0 ? " (hôm nay)" : " (còn " + con + " ngày)") + "</span>" : "")]);
       }
-      if (p.mo) rows.push(["Nơi an táng", esc(p.mo) + (p.moBanDo ? ' — <a href="' + esc(p.moBanDo) + '" target="_blank" rel="noopener">📍 Xem bản đồ</a>' : "")]);
+      if (p.mo) rows.push(["Nơi an táng", esc(p.mo) + (p.moBanDo ? '<span class="phu"><a href="' + esc(p.moBanDo) + '" target="_blank" rel="noopener">' + icon("ghim") + " Xem bản đồ</a></span>" : "")]);
     }
-    h += "<h2>Thông tin</h2><div class=\"card\"><table class=\"info\">" +
-      rows.map(function (r) { return "<tr><th>" + r[0] + "</th><td>" + r[1] + "</td></tr>"; }).join("") + "</table></div>";
 
-    if (p.tieuSu) h += '<h2>Tiểu sử</h2><div class="card">' + esc(p.tieuSu) + "</div>";
-
-    // Gia đình
-    function chip(x, nhan) {
-      return '<a class="chip" href="#/nguoi/' + esc(x.id) + '">' + esc(x.ten) +
-        (nhan ? ' <span class="nho">' + esc(nhan) + "</span>" : "") + "</a>";
+    h += '<div class="profile-grid"><div><section><h2>Thông tin</h2><dl class="facts">' +
+      rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl></section>";
+    if (p.tieuSu) h += '<section><h2>Tiểu sử</h2><p class="tieu-su">' + esc(p.tieuSu) + "</p></section>";
+    h += "</div><section aria-labelledby=\"h-gd\"><h2 id=\"h-gd\">Gia đình</h2>";
+    function nhom(tieuDe, ds) {
+      return ds.length ? '<div class="family-group"><h3>' + tieuDe + '</h3><ul class="member-list">' + ds.map(function (x) { return UI.memberRow(x, [], true); }).join("") + "</ul></div>" : "";
     }
-    var fam = "";
-    if (cha || me) fam += "<div>Cha mẹ</div><div class=\"chips\">" +
-      (cha ? chip(cha, "cha") : "") + (me ? chip(me, "mẹ") : "") + "</div>";
-    if (vc.length) fam += "<div>" + (p.gioiTinh === "nu" ? "Chồng" : "Vợ") + '</div><div class="chips">' +
-      vc.map(function (v) { return chip(v, namSong(v)); }).join("") + "</div>";
-    if (anhEm.length) fam += '<div>Anh chị em</div><div class="chips">' +
-      anhEm.map(function (x) { return chip(x, x.namSinh ? String(x.namSinh) : ""); }).join("") + "</div>";
-    if (cs.length) fam += "<div>Con (" + cs.length + ')</div><div class="chips">' +
-      cs.map(function (x) { return chip(x, x.namSinh ? String(x.namSinh) : ""); }).join("") + "</div>";
-    if (fam) h += '<h2>Gia đình</h2><div class="card family-grid">' + fam + "</div>";
-
+    var gd = nhom("Cha mẹ", [cha, me].filter(Boolean)) + nhom(p.gioiTinh === "nu" ? "Chồng" : "Vợ", vc) +
+      nhom("Anh chị em", anhEm) + nhom("Con (" + cs.length + ")", cs);
+    h += (gd || '<p class="muted">Chưa có thông tin gia đình.</p>') + "</section></div>";
     app.innerHTML = h;
   }
 
-  // ================= NGÀY GIỖ CẢ NĂM =================
-  function trangGio() {
-    var h = "<h1>Ngày giỗ trong năm</h1>" +
-      '<p class="muted">Sắp xếp theo ngày gần nhất. Ngày âm lịch được tự đổi sang dương lịch của năm nay.</p>';
-    if (!dsGio.length) { app.innerHTML = h + '<div class="card muted">Chưa có ngày giỗ nào. Thêm <code>ngayMat</code> hoặc <code>ngayMatAm</code> trong dữ liệu.</div>'; return; }
-    h += '<div class="table-wrap"><table class="bang"><thead><tr><th>Ngày âm</th><th>Dương lịch</th><th>Giỗ</th><th>Còn</th></tr></thead><tbody>' +
-      dsGio.map(function (g) {
-        return '<tr class="' + (g.con === 0 ? "homnay" : "") + '"><td>' + fmtAm(g.am) + "</td><td>" +
-          THU[g.ngay.getDay()] + "<br>" + fmtNgay(g.ngay) + "</td><td>" + tenGio(g) +
-          '<br><span class="small muted">' + moTaGio(g) + "</span></td><td>" +
-          (g.con === 0 ? "Hôm nay" : g.con + " ngày") + "</td></tr>";
-      }).join("") + "</tbody></table></div>";
+  // ================= NGÀY GIỖ =================
+  function trangGio(query) {
+    var chiOpts = [["", "Tất cả"]].concat(dsChi().map(function (c) { return [c, "Chi " + c]; }));
+    var chi = query.chi || "";
+    var ds = G.dsGio.filter(function (g) { return !chi || g.loai === "sukien" || g.p.chi === chi || (G.voChong(g.p)[0] && G.voChong(g.p)[0].chi === chi); });
+    var h = '<div class="page-head"><h1>Ngày giỗ trong năm</h1><p>Sắp xếp theo ngày gần nhất. Ngày âm lịch được đổi sang dương lịch của năm nay.</p></div>' +
+      '<div class="filters">' + selectHtml("g-chi", "Chi", chiOpts, chi) + "</div>";
+    if (!ds.length) h += UI.emptyState("Chưa có ngày giỗ", "Thêm <code>ngayMat</code> hoặc <code>ngayMatAm</code> cho người đã mất trong file dữ liệu.");
+    var nhom = [], theoThang = {};
+    ds.forEach(function (g) {
+      var k = g.am.thang;
+      if (!theoThang[k]) { theoThang[k] = []; nhom.push(k); }
+      theoThang[k].push(g);
+    });
+    nhom.forEach(function (t) {
+      h += '<section class="thang-am"><h2>Tháng ' + THANG_AM[t] + " <small>âm lịch</small></h2>" +
+        theoThang[t].map(function (g) {
+          return '<div class="gio-row' + (g.con === 0 ? " homnay" : "") + '"><span class="ngay-am">' + g.am.ngay + "<small>âm lịch</small></span>" +
+            '<div class="ten">' + tenGio(g) + '<span class="chi-tiet">' + G.THU[g.ngay.getDay()] + ", " + G.fmtNgay(g.ngay) + ". " + moTaGio(g) + "</span></div>" +
+            UI.demNguoc(g.con) + "</div>";
+        }).join("") + "</section>";
+    });
     app.innerHTML = h;
+    document.getElementById("g-chi").addEventListener("change", function () {
+      location.hash = "#/gio" + (this.value ? "?chi=" + encodeURIComponent(this.value) : "");
+    });
   }
 
   // ================= CÁCH XƯNG HÔ =================
-  function toTien(p) {
-    var m = {}; m[p.id] = { d: 0, xuong: null };
-    var q = [p];
-    while (q.length) {
-      var x = q.shift();
-      [x.cha, x.me].forEach(function (pid) {
-        var bm = byId[pid];
-        if (bm && !m[bm.id]) { m[bm.id] = { d: m[x.id].d + 1, xuong: x.id }; q.push(bm); }
-      });
-    }
-    return m;
-  }
-  function duongXuong(m, tuId) { // từ tổ tiên chung xuống người
-    var path = [byId[tuId]], cur = tuId;
-    while (m[cur].xuong) { cur = m[cur].xuong; path.push(byId[cur]); }
-    return path;
-  }
-  /** true nếu x lớn hơn (vai trên) y, null nếu không rõ */
-  function vaiTren(x, y) {
-    if (x.thuTu && y.thuTu && x.thuTu !== y.thuTu) return x.thuTu < y.thuTu;
-    if (x.namSinh && y.namSinh && x.namSinh !== y.namSinh) return x.namSinh < y.namSinh;
-    return null;
-  }
-
-  /** Quan hệ máu mủ: A gọi B là gì. Trả về null nếu không có tổ tiên chung. */
-  function quanHeMau(a, b) {
-    if (a.id === b.id) return { goi: "chính mình", path: [a] };
-    var ma = toTien(a), mb = toTien(b);
-    var best = null;
-    Object.keys(ma).forEach(function (id) {
-      if (mb[id]) {
-        var s = ma[id].d + mb[id].d;
-        if (!best || s < best.s) best = { id: id, s: s };
-      }
-    });
-    if (!best) return null;
-    var dA = ma[best.id].d, dB = mb[best.id].d;
-    var pa = duongXuong(ma, best.id), pb = duongXuong(mb, best.id);
-    var nam = b.gioiTinh !== "nu";
-    var ben = pa.length >= 2 && pa[pa.length - 2].id === a.me ? "ngoại" : "nội";
-    var nhanhA = pa[1], nhanhB = pb[1];
-    var tren = (nhanhA && nhanhB) ? vaiTren(nhanhB, nhanhA) : null;
-    var goi;
-
-    if (dA === 0) { // B là con cháu của A
-      goi = ["", "con", "cháu", "chắt", "chút", "chít"][dB] || ("hậu duệ đời thứ " + dB);
-      if (dB === 2) goi += pb[1].gioiTinh === "nu" ? " ngoại" : " nội";
-    } else if (dB === 0) { // B là tổ tiên của A
-      if (dA === 1) goi = nam ? "bố (cha)" : "mẹ";
-      else if (dA === 2) goi = (nam ? "ông " : "bà ") + ben;
-      else if (dA === 3) goi = "cụ " + ben;
-      else if (dA === 4) goi = "kỵ " + ben;
-      else goi = "cụ tổ (trên " + dA + " đời)";
-    } else if (dA === dB) {
-      var hau = dA === 1 ? " ruột" : " họ";
-      if (dA === 1) tren = vaiTren(b, a);
-      goi = (tren === null ? (nam ? "anh/em" : "chị/em") : tren ? (nam ? "anh" : "chị") : "em") + hau;
-    } else if (dA > dB) { // B vai trên
-      var k = dA - dB, hau2 = dB === 1 ? " ruột" : " họ";
-      if (k === 1) {
-        if (tren === true) goi = "bác";
-        else if (ben === "nội") goi = nam ? "chú" : "cô";
-        else goi = nam ? "cậu" : "dì";
-        if (tren === null) goi = ben === "nội" ? (nam ? "bác/chú" : "bác/cô") : (nam ? "bác/cậu" : "bác/dì");
-        goi += hau2;
-      } else if (k === 2) {
-        goi = (nam ? "ông" : "bà") + (ben === "nội" ? (tren ? " bác" : nam ? " chú" : " cô") : " (bên ngoại)") + hau2;
-      } else goi = (k === 3 ? "cụ" : "kỵ") + (dB === 1 ? "" : " họ");
-    } else { // B vai dưới
-      var k2 = dB - dA, hau3 = dA === 1 ? " ruột" : " họ";
-      // cháu của anh em vẫn gọi là "cháu" (2 vai dưới), 3 vai dưới là chắt
-      goi = (["", "cháu", "cháu", "chắt", "chút", "chít"][k2] || "hậu duệ") + (k2 >= 3 && dA === 1 ? "" : hau3);
-    }
-    return { goi: goi, path: pa.slice().reverse().concat(pb.slice(1)), lca: byId[best.id] };
-  }
-
-  var DAU_RE = { // người kia là vợ/chồng của người X; A gọi X là [khóa] -> gọi người kia là
-    "bố": "mẹ", "mẹ": "bố (cha)", "ông": "bà", "bà": "ông", "cụ": "cụ", "kỵ": "kỵ",
-    "bác": { nam: "bác gái", nu: "bác trai" }, "chú": "thím", "cô": "chú (dượng)", "cậu": "mợ", "dì": "dượng",
-    "anh": "chị dâu", "chị": "anh rể", "em": { nam: "em dâu", nu: "em rể" },
-    "con": { nam: "con dâu", nu: "con rể" }, "cháu": { nam: "cháu dâu", nu: "cháu rể" },
-    "chắt": { nam: "chắt dâu", nu: "chắt rể" }
-  };
-  function goiVoChongCua(goiX, x) {
-    var w = goiX.split(" "), k = w[0].split("/")[0];
-    var v = DAU_RE[k];
-    if (!v) return (x.gioiTinh === "nu" ? "chồng của " : "vợ của ") + goiX;
-    if (typeof v === "object") v = x.gioiTinh === "nu" ? v.nu : v.nam;
-    var hau = w.slice(1).filter(function (t) { return t === "nội" || t === "ngoại" || t === "họ"; });
-    return v + (hau.length ? " " + hau.join(" ") : "");
-  }
-
-  /** A gọi B là gì — có tính cả quan hệ dâu, rể */
-  function quanHe(a, b) {
-    if (a.id === b.id) return { goi: "chính mình", path: [a] };
-    if ((a.voChong || []).indexOf(b.id) !== -1) return { goi: b.gioiTinh === "nu" ? "vợ" : "chồng", path: [a, b] };
-    var r = quanHeMau(a, b);
-    if (r) return r;
-    // B là dâu/rể: dựa vào vợ/chồng của B
-    var vb = voChong(b);
-    for (var i = 0; i < vb.length; i++) {
-      var r2 = quanHeMau(a, vb[i]);
-      if (r2) return { goi: goiVoChongCua(r2.goi, vb[i]), path: r2.path.concat([b]), lca: r2.lca, qua: vb[i] };
-    }
-    // A là dâu/rể: gọi theo chồng/vợ
-    var va = voChong(a);
-    for (var j = 0; j < va.length; j++) {
-      var r3 = quanHe(va[j], b);
-      if (r3 && r3.goi !== "chính mình") {
-        var theo = va[j].gioiTinh === "nu" ? "vợ" : "chồng";
-        var g = r3.goi;
-        if (/^bố/.test(g)) g = "bố " + theo;
-        else if (/^mẹ/.test(g)) g = "mẹ " + theo;
-        else if (/^(anh|chị|em)(\/em)? ruột$/.test(g)) g = g.split(" ")[0] + " " + theo;
-        else g += " (gọi theo " + theo + ")";
-        return { goi: g, path: [a].concat(r3.path), lca: r3.lca };
-      }
-    }
-    return null;
-  }
-
-  function picker(elId, label, chonId, onChon) {
-    var box = document.getElementById(elId);
-    box.innerHTML = '<label class="small muted" for="' + elId + '-i">' + label + "</label>" +
-      '<div class="picker"><input type="text" id="' + elId + '-i" placeholder="Gõ tên…" autocomplete="off">' +
-      '<ul class="picker-list" hidden></ul></div><div class="picker-chosen"></div>';
-    var inp = box.querySelector("input"), list = box.querySelector("ul"), chosen = box.querySelector(".picker-chosen");
-    function set(p) {
-      inp.value = p ? p.ten : "";
-      chosen.textContent = p ? moTaNgan(p) : "";
-      list.hidden = true;
-      onChon(p);
-    }
-    if (chonId && byId[chonId]) set(byId[chonId]);
-    inp.addEventListener("input", function () {
-      var tu = khongDau(inp.value).split(/\s+/).filter(Boolean);
-      if (!tu.length) { list.hidden = true; return; }
-      var kq = NGUOI.filter(function (p) { return khop(p, tu); }).slice(0, 12);
-      list.innerHTML = kq.length ? kq.map(function (p) {
-        return '<li><button type="button" data-id="' + esc(p.id) + '">' + esc(p.ten) + '<span class="mo">' + esc(moTaNgan(p)) + "</span></button></li>";
-      }).join("") : '<li class="muted small" style="padding:10px">Không thấy ai</li>';
-      list.hidden = false;
-    });
-    list.addEventListener("click", function (e) {
-      var btn = e.target.closest("button");
-      if (btn) set(byId[btn.dataset.id]);
-    });
-    inp.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") { var f = list.querySelector("button"); if (f) { e.preventDefault(); f.click(); } }
-      if (e.key === "Escape") list.hidden = true;
-    });
-    document.addEventListener("click", function (e) { if (!box.contains(e.target)) list.hidden = true; });
-    return { set: set };
-  }
-
   function trangXungHo(query) {
     var A = null, B = null;
-    app.innerHTML = "<h1>Cách xưng hô</h1>" +
-      '<p class="muted">Chọn hai người để biết họ là gì của nhau và gọi nhau thế nào.</p>' +
-      '<div class="card"><div class="qh-grid"><div id="pk-a"></div>' +
-      '<button class="btn phu qh-swap" id="doi" title="Đổi chỗ hai người" aria-label="Đổi chỗ hai người">⇄</button>' +
+    app.innerHTML = '<div class="page-head"><h1>Cách xưng hô</h1><p>Chọn hai người để biết họ là gì của nhau và gọi nhau thế nào.</p></div>' +
+      '<div class="sheet"><div class="qh-grid"><div id="pk-a"></div>' +
+      '<button type="button" class="btn btn-phu btn-icon qh-swap" id="doi" aria-label="Đổi chỗ hai người" title="Đổi chỗ hai người">' + icon("doi") + "</button>" +
       '<div id="pk-b"></div></div></div><div id="qh-kq" class="qh-result" aria-live="polite"></div>';
-    var pa = picker("pk-a", "Người thứ nhất (ví dụ: bạn)", query.a, function (p) { A = p; ketQua(); });
-    var pb = picker("pk-b", "Người thứ hai", query.b, function (p) { B = p; ketQua(); });
-    document.getElementById("doi").addEventListener("click", function () {
-      var a = A, b = B; pa.set(b); pb.set(a);
-    });
+    var pa = UI.picker(document.getElementById("pk-a"), "Người thứ nhất (ví dụ: bạn)", query.a, function (p) { A = p; ketQua(); });
+    var pb = UI.picker(document.getElementById("pk-b"), "Người thứ hai", query.b, function (p) { B = p; ketQua(); });
+    A = byId[query.a] || null; B = byId[query.b] || null;
+    document.getElementById("doi").addEventListener("click", function () { var a = A; pa.dat(B); pb.dat(a); });
+    ketQua();
 
     function ketQua() {
       var out = document.getElementById("qh-kq");
       if (!A || !B) { out.innerHTML = ""; return; }
       history.replaceState(null, "", "#/xungho?a=" + encodeURIComponent(A.id) + "&b=" + encodeURIComponent(B.id));
-      var r1 = quanHe(A, B), r2 = quanHe(B, A);
-      if (!r1) {
-        out.innerHTML = '<div class="card">Chưa xác định được quan hệ giữa hai người này trong dữ liệu gia phả.</div>';
-        return;
+      var r1 = G.quanHe(A, B), r2 = G.quanHe(B, A);
+      if (!r1) { out.innerHTML = UI.emptyState("Chưa xác định được quan hệ", "Hai người này chưa có tổ tiên chung hoặc quan hệ vợ chồng trong dữ liệu gia phả."); return; }
+      if (r1.goi === "chính mình") { out.innerHTML = '<p class="muted">Bạn đang chọn cùng một người ở cả hai ô.</p>'; return; }
+      var h = '<p class="qh-cau">' + esc(A.ten) + " gọi " + esc(B.ten) + " là <b>" + esc(r1.goi) + "</b></p>";
+      if (r2) h += '<p class="qh-cau">' + esc(B.ten) + " gọi " + esc(A.ten) + " là <b>" + esc(r2.goi) + "</b></p>";
+      if (r1.path && r1.path.length > 1) {
+        h += '<h2 style="font-size:var(--fs-md);margin-top:var(--sp-6)">Đường quan hệ' + (r1.lca ? '</h2><p class="muted" style="margin:0">Tổ tiên chung: ' + esc(r1.lca.ten) + "</p>" : "</h2>") +
+          '<div class="qh-path">' + r1.path.map(function (p, i) {
+            return (i ? '<span class="arr" aria-hidden="true">' + icon("phai") + "</span>" : "") + '<a class="chip' + (r1.lca && p.id === r1.lca.id ? " lca" : "") +
+              '" href="#/nguoi/' + esc(p.id) + '">' + esc(p.ten) + " <small>Đời " + (p.doi || "?") + "</small></a>";
+          }).join("") + "</div>";
       }
-      var h = '<div class="card">';
-      if (r1.goi === "chính mình") h += '<p class="cau">Bạn đã chọn cùng một người.</p>';
-      else {
-        h += '<p class="cau">' + esc(A.ten) + " gọi " + esc(B.ten) + " là <b>" + esc(r1.goi) + "</b></p>";
-        if (r2) h += '<p class="cau">' + esc(B.ten) + " gọi " + esc(A.ten) + " là <b>" + esc(r2.goi) + "</b></p>";
-        if (r1.path && r1.path.length > 1) {
-          h += '<p class="small muted" style="margin-top:14px">Đường quan hệ' + (r1.lca ? " (tổ tiên chung: " + esc(r1.lca.ten) + ")" : "") + ":</p>" +
-            '<div class="path">' + r1.path.map(function (p, i) {
-              return (i ? '<span class="arr">→</span>' : "") + '<a class="chip' + (r1.lca && p.id === r1.lca.id ? " lca" : "") +
-                '" href="#/nguoi/' + esc(p.id) + '">' + esc(p.ten) + ' <span class="nho">Đời ' + (p.doi || "?") + "</span></a>";
-            }).join("") + "</div>";
-        }
-        h += '<p class="small muted" style="margin-top:14px">Lưu ý: cách gọi có thể khác nhau theo vùng miền. Trong họ, vai vế tính theo ngành (ngành trên, ngành dưới), không tính theo tuổi.</p>';
-      }
-      out.innerHTML = h + "</div>";
+      h += '<p class="muted" style="margin-top:var(--sp-5);font-size:var(--fs-sm)">Cách gọi có thể khác nhau theo vùng miền. Trong họ, vai vế tính theo ngành (ngành trên, ngành dưới), không tính theo tuổi.</p>';
+      out.innerHTML = h;
     }
   }
 
-  // ================= TƯ LIỆU =================
+  // ================= LỊCH SỬ DÒNG HỌ =================
   function trangTuLieu() {
     var t = D.tuLieu || {};
-    var h = "<h1>Tư liệu dòng họ</h1>";
-    if (t.lichSu && t.lichSu.length) {
-      h += '<h2>Lịch sử – nguồn gốc</h2><div class="card">' +
-        t.lichSu.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>";
-    }
-    if (thuyTo.length) {
-      h += '<h2>Cụ Thủy tổ</h2><div class="chips">' + thuyTo.map(function (p) {
-        return '<a class="chip" href="#/nguoi/' + esc(p.id) + '">' + esc(p.ten) + ' <span class="nho">' + esc(namSong(p)) + "</span></a>";
-      }).join("") + "</div>";
-    }
+    var h = '<div class="editorial"><div class="page-head"><h1>Lịch sử dòng họ</h1></div>';
+    if (t.lichSu && t.lichSu.length) h += '<div class="lead">' + t.lichSu.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>";
+    if (TT.loiNgo) h += '<blockquote class="trich-dan">' + esc(TT.loiNgo) + "</blockquote>";
+
+    // Các đời: tóm tắt lấy trực tiếp từ dữ liệu (không suy diễn)
+    var chiTheoDoi = {};
+    dauChi().forEach(function (c) { c.dau.forEach(function (d) { (chiTheoDoi[d.doi] = chiTheoDoi[d.doi] || []).push({ chi: c.chi, p: d }); }); });
+    var doiHtml = dsDoi().map(function (d) {
+      var ng = NGUOI.filter(function (p) { return p.doi === d && G.huyetThong[p.id]; });
+      var nam = ng.map(function (p) { return p.namSinh; }).filter(Boolean);
+      var mo = ng.length + " người trong họ" + (nam.length ? ", sinh trong khoảng " + Math.min.apply(null, nam) + (Math.max.apply(null, nam) !== Math.min.apply(null, nam) ? " – " + Math.max.apply(null, nam) : "") : "") + ".";
+      var tieuDe = d === 1 && G.thuyTo.length ? "Cụ Thủy tổ " + G.thuyTo.map(link).join(", ") : "";
+      var chia = chiTheoDoi[d] ? "Chia chi: " + chiTheoDoi[d].map(function (x) { return "Chi " + esc(x.chi) + " (cụ " + link(x.p) + ")"; }).join(", ") + "." : "";
+      return '<li><span class="moc">Đời ' + d + '</span><div class="noi-dung">' + (tieuDe ? "<h3>" + tieuDe + "</h3>" : "") + "<p>" + mo + (chia ? "<br>" + chia : "") + "</p></div></li>";
+    }).join("");
+    h += '<section class="section"><h2 style="margin-bottom:var(--sp-5)">Các đời trong gia phả</h2><ol class="timeline">' + doiHtml + "</ol></section>";
+
     if (t.nhaTho) {
-      h += '<h2>Nhà thờ họ</h2><div class="card">' +
-        (t.nhaTho.diaChi ? "<p><b>Địa chỉ:</b> " + esc(t.nhaTho.diaChi) + "</p>" : "") +
+      h += '<section class="section"><h2 style="margin-bottom:var(--sp-3)">Nhà thờ họ</h2>' +
         (t.nhaTho.moTa ? "<p>" + esc(t.nhaTho.moTa) + "</p>" : "") +
-        (t.nhaTho.banDo ? '<a class="btn" href="' + esc(t.nhaTho.banDo) + '" target="_blank" rel="noopener">📍 Chỉ đường đến nhà thờ họ</a>' : "") +
-        "</div>";
+        (t.nhaTho.diaChi ? '<p><b>Địa chỉ:</b> ' + esc(t.nhaTho.diaChi) + "</p>" : "") +
+        (t.nhaTho.banDo ? '<a class="btn" href="' + esc(t.nhaTho.banDo) + '" target="_blank" rel="noopener">' + icon("ghim") + "Chỉ đường đến nhà thờ họ</a>" : "") + "</section>";
     }
-    var sk = dsGio.filter(function (g) { return g.loai === "sukien"; });
-    if (sk.length) {
-      h += '<h2>Ngày chung của cả họ</h2><div class="card"><ul class="gio-list">' + sk.map(gioItem).join("") + "</ul></div>";
-    }
-    if (t.tocUoc && t.tocUoc.length) {
-      h += '<h2>Tộc ước</h2><div class="card"><ol>' +
-        t.tocUoc.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></div>";
-    }
-    app.innerHTML = h;
+    var sk = G.dsGio.filter(function (g) { return g.loai === "sukien"; });
+    if (sk.length) h += '<section class="section"><h2 style="margin-bottom:var(--sp-3)">Ngày chung của cả họ</h2><ul class="event-list">' + sk.map(eventItem).join("") + "</ul></section>";
+    if (t.tocUoc && t.tocUoc.length) h += '<section class="section"><h2 style="margin-bottom:var(--sp-3)">Tộc ước</h2><ol class="toc-uoc">' + t.tocUoc.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></section>";
+    app.innerHTML = h + "</div>";
   }
 
   // ================= QUỸ HỌ =================
   function trangQuy() {
     var q = D.quyHo || {};
-    var h = "<h1>Quỹ họ &amp; Khuyến học</h1>";
-    if (q.ghiChu) h += '<p class="muted">' + esc(q.ghiChu) + "</p>";
+    var h = '<div class="page-head"><h1>Quỹ họ và khuyến học</h1>' + (q.ghiChu ? "<p>" + esc(q.ghiChu) + "</p>" : "") + "</div>";
     var dg = q.dongGop || [];
     if (dg.length) {
       var tong = dg.reduce(function (s, x) { return s + (+x.soTien || 0); }, 0);
-      h += '<h2>Danh sách đóng góp</h2><div class="table-wrap"><table class="bang"><thead><tr><th>Họ tên</th><th>Chi</th><th>Năm</th><th style="text-align:right">Số tiền</th><th>Ghi chú</th></tr></thead><tbody>' +
-        dg.map(function (x) {
-          return "<tr><td>" + esc(x.ten) + "</td><td>" + esc(x.chi || "") + "</td><td>" + esc(x.nam || "") +
-            '</td><td class="so">' + tien(x.soTien) + "</td><td>" + esc(x.ghiChu || "") + "</td></tr>";
-        }).join("") +
-        '<tr><td colspan="3"><b>Tổng cộng</b></td><td class="so"><b>' + tien(tong) + "</b></td><td></td></tr></tbody></table></div>";
+      h += '<section><h2 style="margin-bottom:var(--sp-3)">Danh sách đóng góp</h2><div class="table-wrap"><table class="bang"><thead><tr><th scope="col">Họ tên</th><th scope="col">Chi</th><th scope="col">Năm</th><th scope="col" class="so">Số tiền</th><th scope="col">Ghi chú</th></tr></thead><tbody>' +
+        dg.map(function (x) { return "<tr><td>" + esc(x.ten) + "</td><td>" + esc(x.chi || "") + '</td><td class="so">' + esc(x.nam || "") + '</td><td class="so">' + G.soTien(x.soTien) + "</td><td>" + esc(x.ghiChu || "") + "</td></tr>"; }).join("") +
+        '</tbody><tfoot><tr><td colspan="3">Tổng cộng</td><td class="so">' + G.soTien(tong) + "</td><td></td></tr></tfoot></table></div></section>";
     }
     var kh = q.khuyenHoc || [];
     if (kh.length) {
-      h += '<h2>Bảng vàng khuyến học</h2><div class="table-wrap"><table class="bang"><thead><tr><th>Họ tên</th><th>Thành tích</th><th>Năm</th></tr></thead><tbody>' +
-        kh.map(function (x) { return "<tr><td>" + esc(x.ten) + "</td><td>" + esc(x.thanhTich) + "</td><td>" + esc(x.nam || "") + "</td></tr>"; }).join("") +
-        "</tbody></table></div>";
+      h += '<section class="section"><h2 style="margin-bottom:var(--sp-3)">Bảng vàng khuyến học</h2><div class="table-wrap"><table class="bang"><thead><tr><th scope="col">Họ tên</th><th scope="col">Thành tích</th><th scope="col">Năm</th></tr></thead><tbody>' +
+        kh.map(function (x) { return "<tr><td>" + esc(x.ten) + "</td><td>" + esc(x.thanhTich) + '</td><td class="so">' + esc(x.nam || "") + "</td></tr>"; }).join("") + "</tbody></table></div></section>";
     }
     app.innerHTML = h;
   }
-  function tien(n) { return (+n || 0).toLocaleString("vi-VN") + " đ"; }
+
+  function trang404() {
+    app.innerHTML = UI.errorState("Không có trang này", '<p>Đường dẫn có thể đã cũ hoặc gõ nhầm.</p><a class="btn" href="#/">' + icon("nha") + "Về trang chủ</a>");
+  }
 
   // ================= ĐIỀU HƯỚNG =================
   function parseHash() {
@@ -787,27 +446,34 @@
     return { route: seg[0] || "", param: seg[1] ? decodeURIComponent(seg[1]) : "", query: query };
   }
 
+  var TRANG = { "": trangChu, cay: cayGiaPha, tim: timNguoi, nguoi: trangNguoi, gio: trangGio, xungho: trangXungHo, tulieu: trangTuLieu, quyho: trangQuy };
+  var lanDau = true;
   function render() {
     var r = parseHash();
-    document.querySelectorAll("#nav a").forEach(function (a) {
-      var on = a.dataset.r === r.route || (r.route === "nguoi" && a.dataset.r === "tim");
-      a.classList.toggle("active", on);
-      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    var tuyen = r.route === "nguoi" ? "tim" : r.route;
+    document.querySelectorAll("[data-r]").forEach(function (a) {
+      if (a.dataset.r === tuyen) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    switch (r.route) {
-      case "cay": cayGiaPha(r.param, r.query); break;
-      case "tim": timNguoi(r.query); break;
-      case "nguoi": trangNguoi(r.param); break;
-      case "gio": trangGio(); break;
-      case "xungho": trangXungHo(r.query); break;
-      case "tulieu": trangTuLieu(); break;
-      case "quyho": trangQuy(); break;
-      default: trangChu();
+    var them = document.getElementById("nut-them");
+    if (MENU.slice(CHINH).some(function (m) { return m[0] === tuyen; })) them.setAttribute("aria-current", "page"); else them.removeAttribute("aria-current");
+    var m = MENU.filter(function (x) { return x[0] === tuyen; })[0];
+    document.title = (m && m[0] ? m[1] + " — " : "") + (TT.tieuDe || "Gia phả");
+    if (cayHienTai && cayHienTai.huy && r.route !== "cay") { cayHienTai.huy(); cayHienTai = null; }
+    try {
+      if (TRANG.hasOwnProperty(r.route)) TRANG[r.route](r.param || r.query, r.query);
+      else trang404();
+    } catch (err) {
+      console.error(err);
+      app.innerHTML = UI.errorState("Trang này gặp lỗi khi hiển thị", "<p>Thử tải lại trang. Nếu vẫn lỗi, có thể dữ liệu của một người đang ghi sai định dạng (ví dụ ngày mất không theo dạng ngày/tháng/năm).</p>");
     }
-    if (r.route !== "cay" || !r.param) window.scrollTo(0, 0);
-    var act = document.querySelector("#nav a.active");
-    if (act && act.scrollIntoView) act.scrollIntoView({ block: "nearest", inline: "center" });
+    if (!lanDau) { window.scrollTo(0, 0); app.focus({ preventScroll: true }); }
+    lanDau = false;
   }
+  // Các trang nhận (param, query): chuẩn hóa lại cho đúng chữ ký
+  TRANG.tim = (function (f) { return function (_, q) { f(q); }; })(timNguoi);
+  TRANG.gio = (function (f) { return function (_, q) { f(q); }; })(trangGio);
+  TRANG.xungho = (function (f) { return function (_, q) { f(q); }; })(trangXungHo);
+  TRANG.cay = function (param, q) { cayGiaPha(typeof param === "string" ? param : "", q); };
 
   window.addEventListener("hashchange", render);
   render();

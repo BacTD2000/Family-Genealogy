@@ -2,29 +2,29 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Gia phả dòng họ</title>
   <meta name="description" content="Trang gia phả dòng họ: cây gia phả, tìm người thân, ngày giỗ, cách xưng hô.">
+  <meta name="theme-color" content="#FAF5E8">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap&subset=vietnamese">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="css/tokens.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/tree.css?v=3">
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a href="#/" class="brand">
-        <span class="brand-mark" aria-hidden="true">族</span>
-        <span class="brand-text">
-          <strong id="brand-title">Gia phả</strong>
-          <small id="today-line"></small>
-        </span>
-      </a>
+  <a class="skip-link" href="#app">Bỏ qua, đến nội dung chính</a>
+
+  <header class="masthead">
+    <div class="wrap masthead-top">
+      <a href="#/" class="brand" id="brand"></a>
+      <p class="masthead-ngay" id="masthead-ngay" style="margin:0"></p>
     </div>
-    <nav class="main-nav" aria-label="Menu chính">
-      <div class="wrap nav-inner" id="nav"></div>
-    </nav>
   </header>
+  <nav class="nav-main" aria-label="Menu chính">
+    <ul id="nav-list"></ul>
+  </nav>
 
   <main id="app" class="wrap" tabindex="-1"></main>
 
@@ -32,8 +32,24 @@
     <div class="wrap" id="footer"></div>
   </footer>
 
-  <script src="data/giapha.js"></script>
-  <script src="js/amlich.js"></script>
-  <script src="js/app.js"></script>
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Menu chính"></nav>
+
+  <dialog class="sheet-dialog" id="sheet-them" aria-labelledby="sheet-them-tieu-de">
+    <div class="sheet-head">
+      <h2 id="sheet-them-tieu-de">Các trang khác</h2>
+      <button type="button" class="btn btn-nhe btn-icon" data-dong-sheet aria-label="Đóng">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body"><ul class="sheet-links"></ul></div>
+  </dialog>
+
+  <script src="data/giapha.js?v=3"></script>
+  <script src="js/amlich.js?v=3"></script>
+  <script src="js/logic.js?v=3"></script>
+  <script src="js/icons.js?v=3"></script>
+  <script src="js/ui.js?v=3"></script>
+  <script src="js/cay.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>

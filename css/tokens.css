@@ -1,0 +1,157 @@
+/* ============================================================
+ * DESIGN TOKENS — Gia phả số
+ * Mọi giá trị thiết kế (màu, chữ, khoảng cách, chuyển động…) chỉ khai báo ở đây.
+ * Các file CSS khác CHỈ dùng var(--…), không viết mã màu/khoảng cách cứng.
+ * Tài liệu: docs/design/DESIGN_SYSTEM.md
+ * ============================================================ */
+:root {
+  /* ---------- 1. Màu gốc (palette) ---------- */
+  --mau-son: #781F25;          /* đỏ son trầm — màu sơn câu đối, hoành phi */
+  --mau-son-dam: #5A1419;
+  --mau-son-nhat: #F3E6D8;     /* nền đỏ rất nhạt */
+  --mau-dong: #B28B46;         /* vàng đồng — CHỈ dùng trang trí (2.89:1) */
+  --mau-dong-chu: #7A5C24;     /* vàng đồng đậm — dùng được cho chữ */
+  --mau-dong-nhat: #F4EBD6;
+  --mau-giay: #FAF5E8;         /* giấy dó ngà */
+  --mau-nga: #FFFCF5;          /* trắng ngà */
+  --mau-giay-dam: #F1E8D3;     /* giấy cũ, vùng lõm */
+  --mau-go: #392A20;           /* nâu gỗ — chữ chính (12.6:1) */
+  --mau-go-nhat: #6B5E52;      /* chữ phụ (5.8:1) */
+  --mau-reu: #556349;          /* xanh rêu — chữ (5.9:1) */
+  --mau-reu-nhat: #ECEEE3;
+  --mau-cham: #44536B;         /* chàm — màu chi thứ 4 */
+  --mau-nau: #7A4A2A;          /* nâu cánh gián — màu chi thứ 5 */
+  --mau-vien: #DDD2BD;         /* đường kẻ trang trí */
+  --mau-vien-dam: #8F7C60;     /* viền điều khiển, ≥3:1 trên nền giấy */
+  --mau-trang: #FFFFFF;
+
+  /* ---------- 2. Màu theo vai trò (semantic) ---------- */
+  --color-bg: var(--mau-giay);
+  --color-surface: var(--mau-nga);
+  --color-sunken: var(--mau-giay-dam);
+  --color-text: var(--mau-go);
+  --color-text-muted: var(--mau-go-nhat);
+  --color-heading: var(--mau-son-dam);
+  --color-primary: var(--mau-son);
+  --color-primary-hover: var(--mau-son-dam);
+  --color-on-primary: var(--mau-trang);
+  --color-primary-tint: var(--mau-son-nhat);
+  --color-ornament: var(--mau-dong);
+  --color-ornament-text: var(--mau-dong-chu);
+  --color-ornament-tint: var(--mau-dong-nhat);
+  --color-accent: var(--mau-reu);
+  --color-accent-tint: var(--mau-reu-nhat);
+  --color-border: var(--mau-vien);
+  --color-border-strong: var(--mau-vien-dam);
+  --color-focus: var(--mau-son);
+  --color-selection: #EAD7A8;
+  --color-highlight: #F6E3A6;          /* tô sáng chữ khớp tìm kiếm */
+  --color-overlay: rgba(57, 42, 32, 0.42);
+  --color-hover-tint: rgba(120, 31, 37, 0.06);
+  --color-press-tint: rgba(120, 31, 37, 0.11);
+
+  /* Màu từng chi (dùng cho nhãn chi, đường nối khi tô sáng) */
+  --chi-1: var(--mau-son);
+  --chi-2: var(--mau-reu);
+  --chi-3: var(--mau-dong-chu);
+  --chi-4: var(--mau-cham);
+  --chi-5: var(--mau-nau);
+
+  /* ---------- 3. Chữ ---------- */
+  --font-serif: "Noto Serif", "Times New Roman", serif;
+  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+
+  /* Gốc 18px (html 112.5%) vì người đọc có nhiều người cao tuổi */
+  --fs-root: 112.5%;
+  --fs-xs: 0.8125rem;   /* 14.6px — chỉ cho chú thích phụ */
+  --fs-sm: 0.875rem;    /* 15.75px */
+  --fs-base: 1rem;      /* 18px */
+  --fs-md: 1.125rem;    /* 20.25px */
+  --fs-lg: 1.375rem;    /* 24.75px */
+  --fs-xl: 1.75rem;     /* 31.5px */
+  --fs-2xl: 2.25rem;    /* 40.5px */
+  --fs-hero: clamp(2.5rem, 1.6rem + 4.2vw, 4.25rem);
+  --fs-cau-doi: clamp(1.25rem, 0.9rem + 1vw, 1.625rem);
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --lh-tight: 1.2;
+  --lh-snug: 1.4;
+  --lh-body: 1.7;
+
+  --ls-tight: -0.015em;
+  --ls-normal: 0;
+  --ls-wide: 0.06em;
+
+  /* ---------- 4. Khoảng cách (bội số 0.25rem = 4.5px) ---------- */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+  --sp-9: 6rem;
+
+  /* ---------- 5. Bo góc, viền ---------- */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+  --bw-hair: 1px;
+  --bw-strong: 2px;
+
+  /* ---------- 6. Đổ bóng (luôn có độ lệch và độ nhòe) ---------- */
+  --shadow-sm: 0 1px 2px rgba(57, 42, 32, 0.06), 0 2px 6px rgba(57, 42, 32, 0.05);
+  --shadow-md: 0 6px 18px -6px rgba(57, 42, 32, 0.18);
+  --shadow-lg: 0 22px 48px -14px rgba(57, 42, 32, 0.32);
+
+  /* ---------- 7. Bố cục ---------- */
+  --w-read: 42rem;      /* ~70 ký tự mỗi dòng */
+  --w-page: 70rem;
+  --w-wide: 90rem;
+  --gutter: clamp(1rem, 0.6rem + 2vw, 2rem);
+  --h-topbar: 3.75rem;
+  --h-bottomnav: 4.25rem;
+  --tap-min: 44px;      /* vùng bấm tối thiểu */
+  /* Breakpoints (CSS chưa cho dùng biến trong @media, ghi lại để thống nhất):
+     sm 600px · md 900px · lg 1200px */
+
+  /* ---------- 8. Lớp xếp chồng ---------- */
+  --z-base: 1;
+  --z-tree-ui: 10;
+  --z-header: 30;
+  --z-bottomnav: 40;
+  --z-dialog: 60;
+  --z-toast: 70;
+
+  /* ---------- 9. Chuyển động ---------- */
+  --dur-press: 140ms;
+  --dur-fast: 180ms;
+  --dur-base: 240ms;
+  --dur-slow: 320ms;
+  --dur-sheet: 380ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --press-scale: 0.97;
+
+  /* ---------- 10. Trạng thái ---------- */
+  --opacity-disabled: 0.5;
+  --focus-ring: 0 0 0 var(--bw-strong) var(--color-surface), 0 0 0 calc(var(--bw-strong) * 2) var(--color-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-press: 0ms;
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --dur-sheet: 0ms;
+    --press-scale: 1;
+  }
+}

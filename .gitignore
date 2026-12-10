@@ -1,0 +1,5 @@
+# Skill của bên thứ ba không kèm giấy phép: chỉ giữ trên máy
+.claude/skills/web-design-guidelines/
+.claude/settings.local.json
+__pycache__/
+.claude/skills/ui-ux-pro-max/scripts/tests/
