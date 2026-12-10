@@ -121,7 +121,7 @@
       '<div class="hero-search"><form id="f-tim" role="search">' +
       '<div class="field" style="flex:1"><label class="field-label" for="q-home">Tìm người trong họ</label>' +
       '<div style="display:flex;gap:var(--sp-2)"><div class="search-box" style="flex:1">' + icon("tim") +
-      '<input class="input input-lon" type="search" id="q-home" name="q" placeholder="Ví dụ: nguyen van an…" autocomplete="off" spellcheck="false"></div>' +
+      '<input class="input input-lon" type="search" id="q-home" name="q" placeholder="Ví dụ: Thái Doãn A…" autocomplete="off" spellcheck="false"></div>' +
       '<button class="btn" type="submit" style="min-height:3.5rem">Tìm</button></div></div></form></div>' +
       '<div class="hero-loi-tat"><a class="btn btn-nhe" href="#/cay">' + icon("cay") + "Xem cây gia phả</a>" +
       '<a class="btn btn-nhe" href="#/xungho">' + icon("xungho") + "Cách xưng hô</a></div>" +
