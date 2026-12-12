@@ -375,8 +375,8 @@ def nhap(duong_dan):
     loi, canh_bao, nguoi, dong_cua = [], [], [], {}
     for r, hang in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
         o = {k: hang[i] if i < len(hang) else None for k, (i, _) in cot.items()}
-        if all(chu(v) == "" for v in o.values()):
-            continue
+        if all(chu(v) == "" for k, v in o.items() if k != "id"):
+            continue  # dòng trống (có thể chỉ điền sẵn mã số)
         p = {}
 
         def bao(msg):

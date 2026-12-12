@@ -93,48 +93,35 @@ window.GIA_PHA = {
    */
   nguoi: [
     // ===== ĐỜI 1 =====
-    { id: "1", ten: "Thái Doãn Phúc", tenKhac: "Tên húy: Phúc Đức", gioiTinh: "nam", doi: 1, chi: "",
-      voChong: ["2"], namSinh: 1850, namMat: 1920, ngayMatAm: "15/8",
-      mo: "Nghĩa trang làng Phúc Lộc, khu A", tieuSu: "Cụ Thủy tổ, người khai hoang lập nghiệp tại làng Phúc Lộc." },
-    { id: "2", ten: "Lê Thị Hiền", gioiTinh: "nu", doi: 1, voChong: ["1"], namSinh: 1855, namMat: 1925, ngayMatAm: "2/11",
-      mo: "Nghĩa trang làng Phúc Lộc, khu A" },
-
+    { id: "1", ten: "Thái Doãn Diện", gioiTinh: "nam", doi: 1, daMat: true, namMat: 1962, ngayMatAm: "16/1" },
     // ===== ĐỜI 2 =====
-    { id: "3", ten: "Thái Doãn Lộc", gioiTinh: "nam", doi: 2, chi: "1", cha: "1", me: "2", thuTu: 1,
-      voChong: ["4"], namSinh: 1880, namMat: 1950, ngayMatAm: "15/11", tieuSu: "Trưởng Chi 1." },
-    { id: "4", ten: "Phạm Thị Lan", gioiTinh: "nu", doi: 2, voChong: ["3"], namSinh: 1884, namMat: 1960, ngayMatAm: "8/4" },
-    { id: "5", ten: "Thái Doãn Thọ", gioiTinh: "nam", doi: 2, chi: "2", cha: "1", me: "2", thuTu: 2,
-      voChong: ["6"], namSinh: 1885, namMat: 1955, ngayMatAm: "20/11", tieuSu: "Trưởng Chi 2." },
-    { id: "6", ten: "Đỗ Thị Mai", gioiTinh: "nu", doi: 2, voChong: ["5"], namSinh: 1888, namMat: 1962, ngayMatAm: "3/1" },
-    { id: "7", ten: "Thái Thị Hoa", gioiTinh: "nu", doi: 2, cha: "1", me: "2", thuTu: 3, namSinh: 1890, namMat: 1970, ngayMatAm: "30/12" },
-
+    { id: "2", ten: "Thái Doãn Biểu", gioiTinh: "nam", doi: 2, cha: "1", voChong: ["3"], daMat: true, ngayMatAm: "7/6" },
+    { id: "3", ten: "Phan Thị Nhỏ", gioiTinh: "nu", doi: 2, voChong: ["2"], daMat: true, ngayMatAm: "2/8" },
+    { id: "4", ten: "Thái Thị Ngoéch", gioiTinh: "nu", doi: 2, cha: "1", voChong: ["5"], daMat: true },
+    { id: "5", ten: "Nguyễn Huệ", gioiTinh: "nam", doi: 2, voChong: ["4"], daMat: true, ngayMatAm: "2/8" },
+    { id: "6", ten: "Thái Doãn Cọt", gioiTinh: "nam", doi: 2, cha: "1", daMat: true, ngayMatAm: "2/8" },
+    { id: "7", ten: "Thái Thị Kế", gioiTinh: "nu", doi: 2, cha: "1" },
     // ===== ĐỜI 3 =====
-    { id: "8", ten: "Thái Doãn An", gioiTinh: "nam", doi: 3, chi: "1", cha: "3", me: "4", thuTu: 1,
-      voChong: ["9"], namSinh: 1920, ngayMat: "12/12/1985", mo: "Nghĩa trang làng Phúc Lộc, khu B" },
-    { id: "9", ten: "Trần Thị Tâm", gioiTinh: "nu", doi: 3, voChong: ["8"], namSinh: 1924, ngayMat: "5/6/2001" },
-    { id: "10", ten: "Thái Doãn Bình", gioiTinh: "nam", doi: 3, chi: "1", cha: "3", me: "4", thuTu: 2, namSinh: 1923, ngayMat: "20/1/1990" },
-    { id: "11", ten: "Thái Thị Cúc", gioiTinh: "nu", doi: 3, chi: "1", cha: "3", me: "4", thuTu: 3, namSinh: 1926, daMat: true },
-    { id: "12", ten: "Thái Doãn Dũng", gioiTinh: "nam", doi: 3, chi: "2", cha: "5", me: "6", thuTu: 1,
-      voChong: ["13"], namSinh: 1918, ngayMat: "3/3/1980" },
-    { id: "13", ten: "Vũ Thị Nga", gioiTinh: "nu", doi: 3, voChong: ["12"], namSinh: 1922, ngayMat: "17/9/1995" },
-    { id: "14", ten: "Thái Doãn Đức", gioiTinh: "nam", doi: 3, chi: "2", cha: "5", me: "6", thuTu: 2, namSinh: 1925, ngayMat: "30/10/1978" },
-
+    { id: "8", ten: "Thái Doãn Biểu", gioiTinh: "nam", doi: 3, cha: "2", me: "3", voChong: ["9"], daMat: true, ngayMatAm: "22/5" },
+    { id: "9", ten: "Tô Thị Tư", gioiTinh: "nu", doi: 3, voChong: ["8"], daMat: true, ngayMatAm: "2/10" },
+    { id: "10", ten: "Thái Doãn Chất", gioiTinh: "nam", doi: 3, cha: "2", me: "3", voChong: ["11"], daMat: true, ngayMatAm: "14/11" },
+    { id: "11", ten: "Phan Thị Sàng", gioiTinh: "nu", doi: 3, voChong: ["10"], daMat: true },
+    { id: "12", ten: "Thái Doãn Long", gioiTinh: "nam", doi: 3, cha: "2", me: "3", daMat: true, ngayMatAm: "30/12" },
+    { id: "13", ten: "Thái Thị Đối", gioiTinh: "nu", doi: 3, cha: "2", me: "3", voChong: ["14"], daMat: true, ngayMatAm: "8/1" },
+    { id: "14", ten: "Phan Đăng Chu", gioiTinh: "nam", doi: 3, voChong: ["13"], daMat: true },
     // ===== ĐỜI 4 =====
-    { id: "15", ten: "Thái Doãn Hải", gioiTinh: "nam", doi: 4, chi: "1", cha: "8", me: "9", thuTu: 1,
-      voChong: ["16"], namSinh: 1945, tieuSu: "Hiện là trưởng Chi 1, người giữ quỹ họ." },
-    { id: "16", ten: "Hoàng Thị Thu", gioiTinh: "nu", doi: 4, voChong: ["15"], namSinh: 1948 },
-    { id: "17", ten: "Thái Doãn Hùng", gioiTinh: "nam", doi: 4, chi: "1", cha: "8", me: "9", thuTu: 2, namSinh: 1948, ngayMat: "2/1/2020" },
-    { id: "18", ten: "Thái Doãn Khánh", gioiTinh: "nam", doi: 4, chi: "2", cha: "12", me: "13", thuTu: 1, namSinh: 1950 },
-    { id: "19", ten: "Thái Thị Linh", gioiTinh: "nu", doi: 4, chi: "2", cha: "12", me: "13", thuTu: 2, namSinh: 1953 },
-
+    { id: "15", ten: "Thái Doãn Biểu", gioiTinh: "nam", doi: 4, cha: "8", me: "9", voChong: ["16"], namSinh: 1948, ngaySinh: "1/6" },
+    { id: "16", ten: "Trần Thị Hường", gioiTinh: "nu", doi: 4, voChong: ["15"], namSinh: 1946, ngaySinh: "20/10" },
+    { id: "17", ten: "Thái Doãn Tuất", gioiTinh: "nam", doi: 4, cha: "8", me: "9", voChong: ["18"], namSinh: 1958 },
+    { id: "18", ten: "Phạm Thị Vân", gioiTinh: "nu", doi: 4, voChong: ["17"] },
+    { id: "19", ten: "Thái Thị Xuân", gioiTinh: "nu", doi: 4, cha: "8", me: "9", ngayMatAm: "9/3" },
+    { id: "20", ten: "Thái Thị Mai", gioiTinh: "nu", doi: 4, cha: "8", me: "9", voChong: ["21"], namSinh: 1963 },
+    { id: "21", ten: "Phan Đăng Công", gioiTinh: "nam", doi: 4, voChong: ["20"] },
+    { id: "22", ten: "Thái Thị Huệ", gioiTinh: "nu", doi: 4, cha: "8", me: "9", voChong: ["23"], namSinh: 1966 },
+    { id: "23", ten: "Tống Nguyên Hạ", gioiTinh: "nam", doi: 4, voChong: ["22"], namSinh: 1963 },
     // ===== ĐỜI 5 =====
-    { id: "20", ten: "Thái Doãn Minh", gioiTinh: "nam", doi: 5, chi: "1", cha: "15", me: "16", thuTu: 1, namSinh: 1972 },
-    { id: "21", ten: "Thái Thị Ngọc", gioiTinh: "nu", doi: 5, chi: "1", cha: "15", me: "16", thuTu: 2, namSinh: 1975 },
-    { id: "22", ten: "Thái Doãn An", tenKhac: "Thường gọi: An con", gioiTinh: "nam", doi: 5, chi: "1", cha: "17", thuTu: 1, namSinh: 1978 },
-    { id: "23", ten: "Thái Doãn Nam", gioiTinh: "nam", doi: 5, chi: "2", cha: "18", thuTu: 1, namSinh: 1976 },
-
-    // ===== ĐỜI 6 =====
-    { id: "24", ten: "Thái Doãn Phong", gioiTinh: "nam", doi: 6, chi: "1", cha: "20", thuTu: 1, namSinh: 2000 },
-    { id: "25", ten: "Thái Thị Quỳnh", gioiTinh: "nu", doi: 6, chi: "1", cha: "20", thuTu: 2, namSinh: 2008 }
+    { id: "24", ten: "Thái Thị Sâm", gioiTinh: "nu", doi: 5, cha: "15", me: "16", namSinh: 1971, ngaySinh: "1/6" },
+    { id: "25", ten: "Thái Doãn Nam", gioiTinh: "nam", doi: 5, cha: "15", me: "16", voChong: ["26"], namSinh: 1974, ngaySinh: "1/6" },
+    { id: "26", ten: "Nguyễn Thị Phượng", gioiTinh: "nu", doi: 5, voChong: ["25"], namSinh: 1976 }
   ]
 };
